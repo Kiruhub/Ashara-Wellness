@@ -1,0 +1,25 @@
+# Dependencies
+node_modules
+.node_modules_old
+
+# Prisma
+.prisma
+
+# next.js
+.next
+out
+
+# environment variables
+.env*.local
+
+# debug
+*.log
+
+# CoffeScript files
+Cakefile
+
+# Environment variables files
+.env*.local
+
+# production
+.DS_Store

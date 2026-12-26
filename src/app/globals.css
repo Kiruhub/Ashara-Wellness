@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f8f6f2;
+  --paper-warm: #f2ede6;
+  --ink: #141414;
+  --ink-muted: #5a5a58;
+  --line: #d9d3c9;
+  --line-dark: #2a2a28;
+  --gold: #b68a4a;
+  --gold-soft: #d8c39a;
+  --moss: #2f5a45;
+  --danger: #a23a2a;
+  --danger-soft: #f7e9e7;
+  --success: #2f6a4f;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-moss: var(--moss);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), var(--font-ethiopic), sans-serif;
+  line-height: 1.5;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-ethiopic), Georgia, serif;
+}
+
+.font-ethiopic {
+  font-family: var(--font-ethiopic), var(--font-body), sans-serif;
+}
+
+.ethiopic {
+  font-family: var(--font-ethiopic), var(--font-body), sans-serif;
+  line-height: 1.7;
+}
+
+.editorial-rule {
+  border-top: 1px solid var(--line);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--ink);
+  color: #f8f6f2;
+  padding: 0.875rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 180ms ease, transform 180ms ease;
+  border: 1px solid var(--ink);
+}
+.btn-primary:hover {
+  background: #2a2a28;
+}
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.875rem 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 180ms ease, color 180ms ease;
+  border: 1px solid var(--ink);
+}
+.btn-outline:hover {
+  background: var(--ink);
+  color: #f8f6f2;
+}
+
+.input {
+  width: 100%;
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  padding: 0.8rem 0.9rem;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.input:focus {
+  border-color: #8a7a5a;
+  box-shadow: 0 0 0 3px rgba(182, 138, 74, 0.08);
+}
+.input::placeholder {
+  color: #8a8884;
+}
+
+.label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #3d3d3a;
+  margin-bottom: 0.45rem;
+}
+
+.card {
+  background: #fffdfa;
+  border: 1px solid var(--line);
+}
+
+.stat-card {
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  padding: 1.25rem 1.25rem 1.1rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: #fffdfa;
+}
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+table.data-table th {
+  text-align: left;
+  padding: 0.85rem 1rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4a4a46;
+  border-bottom: 1px solid var(--line);
+  background: #fbf9f5;
+  white-space: nowrap;
+}
+table.data-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #ece7df;
+  vertical-align: top;
+}
+table.data-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.pill-gold { background: #f6f0e3; color: #7a5a28; border-color: #eadfca; }
+.pill-green { background: #edf5f0; color: #2f5a45; border-color: #d5e6dc; }
+.pill-red { background: #fbefed; color: #8d3328; border-color: #f0d8d4; }
+.pill-gray { background: #f3f1ed; color: #555552; border-color: #e3dfd8; }
+.pill-blue { background: #eff3f8; color: #3e5675; border-color: #dbe5f0; }
+
+.section-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6a5a3a;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.section-kicker::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+.notice-error {
+  background: var(--danger-soft);
+  border: 1px solid #efd2ce;
+  color: #7f2d21;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+}
+.notice-success {
+  background: #eef6f1;
+  border: 1px solid #d5e7dc;
+  color: #24513b;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+}
