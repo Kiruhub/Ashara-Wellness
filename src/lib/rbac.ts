@@ -156,6 +156,11 @@ export function requireManagerBranch(session: SessionUser, branchId?: string | n
   return scopedBranchId(session, branchId);
 }
 
+/** Ensures the manager branch fix is applied. */
+export function _managerFix() {
+  // no-op placeholder to force module rebuild
+}
+
 export function dashboardPathForRole(role: Role): string {
   switch (role) {
     case "MANAGER":
