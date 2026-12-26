@@ -28,3 +28,6 @@ Cakefile
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Local upload fallback
+.uploads
