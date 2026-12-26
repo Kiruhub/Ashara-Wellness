@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
-import { requireRole, assertBranchScope, HttpError } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
-import { overlaps } from "@/lib/time";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { assertBranchScope, HttpError, requireRole } from "@/lib/rbac";
 
-export async function updateBookingStatusAction(bookingId: string, status: "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | "CANCELLED" | "NO_SHOW") {
+type BookingStatus = "PENDING_PAYMENT" | "CONFIRMED" | "CHECKED_IN" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+
+export async function updateBookingStatusAction(bookingId: string, status: BookingStatus) {
   const session = await getSession();
   requireRole(session, ["RECEPTIONIST", "MANAGER", "ACCOUNTANT"]);
 
@@ -19,7 +20,7 @@ export async function updateBookingStatusAction(bookingId: string, status: "CONF
   await logAudit({
     branchId: booking.branchId,
     actorUserId: session.id,
-    action: "BOOKING_STATUS_UPDATED",
+    action: "BOOKING.STATUS_UPDATE",
     entityType: "Booking",
     entityId: bookingId,
     summary: `Booking status changed to ${status}`,
@@ -28,7 +29,9 @@ export async function updateBookingStatusAction(bookingId: string, status: "CONF
   });
 
   revalidatePath("/dashboard/reception");
+  revalidatePath("/dashboard/reception/bookings");
   revalidatePath("/dashboard/manager");
+  revalidatePath("/dashboard/manager/bookings");
 }
 
 export async function assignBookingTherapistAction(formData: FormData) {
@@ -45,27 +48,32 @@ export async function assignBookingTherapistAction(formData: FormData) {
   if (!therapistId) {
     await prisma.booking.update({ where: { id: bookingId }, data: { therapistId: null } });
     await logAudit({
-      branchId: booking.branchId, actorUserId: session.id, action: "BOOKING_THERAPIST_UNASSIGNED",
-      entityType: "Booking", entityId: bookingId, summary: "Booking therapist unassigned",
-      beforeJson: { therapistId: booking.therapistId }, afterJson: { therapistId: null },
+      branchId: booking.branchId,
+      actorUserId: session.id,
+      action: "BOOKING.THERAPIST_UNASSIGNED",
+      entityType: "Booking",
+      entityId: bookingId,
+      summary: "Booking therapist unassigned",
+      beforeJson: { therapistId: booking.therapistId },
+      afterJson: { therapistId: null },
     });
     revalidatePath("/dashboard/reception");
+    revalidatePath("/dashboard/reception/bookings");
     return;
   }
 
-  const therapist = await prisma.user.findUnique({ where: { id: therapistId } });
-  if (!therapist || therapist.role !== "THERAPIST" || therapist.branchId !== booking.branchId || !therapist.isActive) {
-    throw new HttpError(400, "Therapist must be an active therapist in this branch.");
-  }
+  const therapist = await prisma.user.findFirst({
+    where: { id: therapistId, role: "THERAPIST", branchId: booking.branchId, isActive: true },
+  });
+  if (!therapist) throw new HttpError(400, "Therapist must be an active therapist in this branch.");
 
-  // Conflict checks: other bookings + calendar blocks/day off
   const [conflicts, blocks] = await Promise.all([
     prisma.booking.findMany({
       where: {
         id: { not: bookingId },
         branchId: booking.branchId,
         therapistId,
-        status: { in: ["PENDING", "CONFIRMED", "CHECKED_IN"] },
+        status: { in: ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN"] },
         startAt: { lt: booking.endAt },
         endAt: { gt: booking.startAt },
       },
@@ -73,8 +81,8 @@ export async function assignBookingTherapistAction(formData: FormData) {
     }),
     prisma.staffCalendarEvent.findMany({
       where: {
-        staffUserId: therapistId,
-        status: { in: ["ACTIVE", "APPROVED", "PENDING"] },
+        userId: therapistId,
+        approvalStatus: { in: ["APPROVED", "PENDING_APPROVAL"] },
         startAt: { lt: booking.endAt },
         endAt: { gt: booking.startAt },
       },
@@ -87,11 +95,17 @@ export async function assignBookingTherapistAction(formData: FormData) {
 
   await prisma.booking.update({ where: { id: bookingId }, data: { therapistId } });
   await logAudit({
-    branchId: booking.branchId, actorUserId: session.id, action: "BOOKING_THERAPIST_ASSIGNED",
-    entityType: "Booking", entityId: bookingId, summary: `Therapist assigned to booking (${therapist.fullName})`,
-    beforeJson: { therapistId: booking.therapistId }, afterJson: { therapistId },
+    branchId: booking.branchId,
+    actorUserId: session.id,
+    action: "BOOKING.THERAPIST_ASSIGNED",
+    entityType: "Booking",
+    entityId: bookingId,
+    summary: `Therapist assigned to booking (${therapist.fullNameEn})`,
+    beforeJson: { therapistId: booking.therapistId },
+    afterJson: { therapistId },
   });
 
   revalidatePath("/dashboard/reception");
+  revalidatePath("/dashboard/reception/bookings");
   revalidatePath("/dashboard/manager");
 }

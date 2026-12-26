@@ -28,7 +28,7 @@ type BSOpt = {
   isApprovedAddOn: boolean;
 };
 
-type TherapistOpt = { id: string; fullNameEn: string; fullNameAm: string; branchId: string };
+type TherapistOpt = { id: string; fullNameEn: string; fullNameAm: string; branchId: string | null };
 
 type Confirmed = {
   reference: string;

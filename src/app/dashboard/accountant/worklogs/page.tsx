@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { requireRole } from "@/lib/rbac";
 import { formatETB, formatDateTime, toDateTimeLocalValue } from "@/lib/format";
-import { ethiopianMonthLabel } from "@/lib/ethiopian-calendar";
+import { ethiopianMonthLabel } from "@/lib/ethiopian";
 import { submitWorkLogEditRequestAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -17,23 +17,23 @@ export default async function AccountantWorkLogsPage() {
       where: { ...(branchId ? { branchId } : {}) },
       include: {
         service: true,
-        therapist: { select: { id: true, fullName: true } },
+        therapist: { select: { id: true, fullNameEn: true } },
         branch: true,
-        payrollRun: { select: { status: true, label: true } },
+        payrollRun: { select: { status: true, ethiopianYear: true, ethiopianMonth: true } },
         editRequests: { where: { status: "PENDING_MANAGER_APPROVAL" }, select: { id: true } },
       },
-      orderBy: { performedAt: "desc" },
+      orderBy: { completedAt: "desc" },
       take: 100,
     }),
     prisma.branchService.findMany({
-      where: { isActive: true, ...(branchId ? { branchId } : {}) },
+      where: { isAvailable: true, ...(branchId ? { branchId } : {}) },
       include: { service: true },
       orderBy: { service: { nameEn: "asc" } },
     }),
     prisma.user.findMany({
       where: { role: "THERAPIST", isActive: true, ...(branchId ? { branchId } : {}) },
-      select: { id: true, fullName: true },
-      orderBy: { fullName: "asc" },
+      select: { id: true, fullNameEn: true },
+      orderBy: { fullNameEn: "asc" },
     }),
   ]);
 
@@ -42,7 +42,7 @@ export default async function AccountantWorkLogsPage() {
       <div>
         <p className="section-kicker">Work logs</p>
         <h1 className="font-display mt-4 text-4xl tracking-tight text-[var(--ink)]">Completed services & corrections</h1>
-        <p className="mt-2 text-sm text-[var(--ink-muted)]">
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Corrections do not overwrite payroll history. Submitting an edit creates a request for manager approval with before/after diff and a mandatory reason.
         </p>
       </div>
@@ -51,15 +51,18 @@ export default async function AccountantWorkLogsPage() {
         {logs.map((l) => {
           const locked = l.payrollRun?.status === "LOCKED";
           const hasPending = l.editRequests.length > 0;
+          const periodLabel = l.payrollRun
+            ? `${ethiopianMonthLabel(l.payrollRun.ethiopianMonth, "en")} ${l.payrollRun.ethiopianYear}`
+            : `${ethiopianMonthLabel(l.ethiopianMonth, "en")} ${l.ethiopianYear}`;
           return (
             <details key={l.id} className="border border-[var(--line)] bg-[#fffdfa] group">
               <summary className="list-none cursor-pointer p-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <span className="text-sm font-medium text-[var(--ink)]">{l.service.nameEn}</span>
-                  <span className="text-sm text-[var(--ink-muted)]">{l.therapist.fullName}</span>
-                  <span className="text-sm text-[var(--ink-muted)]">{formatDateTime(l.performedAt)}</span>
+                  <span className="text-sm text-[var(--ink-muted)]">{l.therapist.fullNameEn}</span>
+                  <span className="text-sm text-[var(--ink-muted)]">{formatDateTime(l.completedAt)}</span>
                   <span className="text-sm font-medium text-[var(--moss)]">{formatETB(l.commissionAmount.toString())}</span>
-                  <span className="text-xs text-[var(--ink-muted)]">{ethiopianMonthLabel(l.ethiopianMonth, "en")} {l.ethiopianYear}</span>
+                  <span className="text-xs text-[var(--ink-muted)]">{periodLabel}</span>
                   {locked && <span className="pill pill-green">Payroll locked</span>}
                   {hasPending && <span className="pill pill-gold">Edit pending</span>}
                 </div>
@@ -68,7 +71,7 @@ export default async function AccountantWorkLogsPage() {
               </summary>
               <div className="border-t border-[var(--line)] p-5 bg-[#fbf9f5]">
                 {locked ? (
-                  <p className="text-sm text-[var(--ink-muted)]">This work log is part of a locked payroll run ({l.payrollRun?.label}). It cannot be edited.</p>
+                  <p className="text-sm text-[var(--ink-muted)]">This work log is part of a locked payroll run ({periodLabel}). It cannot be edited.</p>
                 ) : hasPending ? (
                   <p className="text-sm text-[var(--ink-muted)]">An edit request is already pending manager approval for this log.</p>
                 ) : (
@@ -77,7 +80,7 @@ export default async function AccountantWorkLogsPage() {
                     <div>
                       <label className="label">Service</label>
                       <select name="serviceId" className="input" defaultValue={l.serviceId}>
-                        {services.filter(s => s.branchId === l.branchId).map((s) => (
+                        {services.filter((s) => s.branchId === l.branchId).map((s) => (
                           <option key={s.serviceId} value={s.serviceId}>{s.service.nameEn}</option>
                         ))}
                       </select>
@@ -86,15 +89,11 @@ export default async function AccountantWorkLogsPage() {
                       <label className="label">Therapist</label>
                       <select name="therapistId" className="input" defaultValue={l.therapistId}>
                         {therapists.map((t) => (
-                          <option key={t.id} value={t.id}>{t.fullName}</option>
+                          <option key={t.id} value={t.id}>{t.fullNameEn}</option>
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <label className="label">Performed at</label>
-                      <input type="datetime-local" name="performedAt" className="input" defaultValue={toDateTimeLocalValue(new Date(l.performedAt))} required />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-2 gap-4 lg:col-span-2">
                       <div>
                         <label className="label">Price (ETB)</label>
                         <input name="priceEtb" type="number" step="0.01" className="input" defaultValue={Number(l.priceEtb)} required />
@@ -103,6 +102,10 @@ export default async function AccountantWorkLogsPage() {
                         <label className="label">Commission %</label>
                         <input name="commissionPct" type="number" step="0.01" className="input" defaultValue={Number(l.commissionPct)} required />
                       </div>
+                    </div>
+                    <div className="lg:col-span-2">
+                      <label className="label">Completed at (original)</label>
+                      <input className="input bg-[#f8f6f2]" value={toDateTimeLocalValue(new Date(l.completedAt))} disabled readOnly />
                     </div>
                     <div className="lg:col-span-2">
                       <label className="label">Notes</label>

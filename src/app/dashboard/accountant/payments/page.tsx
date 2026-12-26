@@ -15,13 +15,13 @@ export default async function AccountantPaymentsPage() {
     branchId ? prisma.branch.findUnique({ where: { id: branchId } }) : null,
     prisma.serviceWorkLog.findMany({
       where: { ...(branchId ? { branchId } : {}), status: "COMPLETED" },
-      include: { service: true, therapist: { select: { fullName: true } } },
-      orderBy: { performedAt: "desc" },
+      include: { service: true, therapist: { select: { fullNameEn: true } } },
+      orderBy: { completedAt: "desc" },
       take: 50,
     }),
     prisma.payment.findMany({
       where: { ...(branchId ? { branchId } : {}) },
-      include: { workLog: { include: { service: true } }, recordedBy: { select: { fullName: true } }, verifiedBy: { select: { fullName: true } } },
+      include: { workLog: { include: { service: true } }, recordedBy: { select: { fullNameEn: true } }, verifiedBy: { select: { fullNameEn: true } } },
       orderBy: { createdAt: "desc" },
       take: 30,
     }),
@@ -57,7 +57,7 @@ export default async function AccountantPaymentsPage() {
                 <option value="">None</option>
                 {workLogs.map((wl) => (
                   <option key={wl.id} value={wl.id}>
-                    {new Date(wl.performedAt).toLocaleDateString()} · {wl.service.nameEn} · {wl.therapist.fullName} ({formatETB(wl.priceEtb.toString())})
+                    {new Date(wl.completedAt).toLocaleDateString()} · {wl.service.nameEn} · {wl.therapist.fullNameEn} ({formatETB(wl.priceEtb.toString())})
                   </option>
                 ))}
               </select>
@@ -78,7 +78,7 @@ export default async function AccountantPaymentsPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label">Paid at</label>
-                <input name="paidAt" type="datetime-local" className="input" defaultValue={new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)} />
+                <input name="paidAt" type="datetime-local" className="input" defaultValue={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} />
               </div>
               <div>
                 <label className="label">Reference (optional)</label>
@@ -87,12 +87,8 @@ export default async function AccountantPaymentsPage() {
             </div>
             <div>
               <label className="label">Transfer screenshot (required for TRANSFER)</label>
-              <input name="screenshot" type="file" accept="image/*,application/pdf" className="input !py-2.5" />
-              <p className="mt-2 text-xs text-[var(--ink-muted)]">Accepted: JPG, PNG, WebP, GIF, PDF. Max 10MB. Stored via the configured storage adapter (R2 or local in dev).</p>
-            </div>
-            <div>
-              <label className="label">Notes</label>
-              <input name="notes" className="input" placeholder="Optional note" />
+              <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="input !py-2.5" />
+              <p className="mt-2 text-xs text-[var(--ink-muted)]">Accepted: PNG, JPG, WebP, GIF. Max 5MB. Stored via the configured storage adapter (R2 or local in dev).</p>
             </div>
             <button type="submit" className="btn-primary w-full">Record payment</button>
           </form>
@@ -129,9 +125,9 @@ export default async function AccountantPaymentsPage() {
                       }`}>{p.verificationStatus}</span>
                     </td>
                     <td>
-                      {p.screenshotPath ? <a className="underline underline-offset-4" href={p.screenshotPath} target="_blank" rel="noreferrer">View</a> : <span className="text-[var(--ink-muted)]">—</span>}
+                      {p.screenshotKey ? <a className="underline underline-offset-4" href={`/api/uploads/${p.screenshotKey}`} target="_blank" rel="noreferrer">View</a> : <span className="text-[var(--ink-muted)]">—</span>}
                     </td>
-                    <td className="text-sm">{p.recordedBy.fullName}</td>
+                    <td className="text-sm">{p.recordedBy.fullNameEn}</td>
                   </tr>
                 ))}
                 {payments.length === 0 && <tr><td colSpan={6} className="text-center text-sm text-[var(--ink-muted)] py-8">No payments recorded yet.</td></tr>}

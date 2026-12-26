@@ -58,7 +58,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
           <div className="flex items-center gap-4">
             <div className="text-right">
-              <p className="text-sm font-medium text-[var(--ink)]">{session.fullName}</p>
+              <p className="text-sm font-medium text-[var(--ink)]">{session.fullNameEn}</p>
               <p className="text-[0.65rem] font-semibold tracking-[0.12em] uppercase text-[var(--ink-muted)]">{session.role}{session.branchId ? " · Branch scoped" : " · All branches"}</p>
             </div>
             <form action={logoutAction}>

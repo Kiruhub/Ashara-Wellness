@@ -14,14 +14,14 @@ export default async function ReceptionDashboard() {
   const [bookings, therapists] = await Promise.all([
     prisma.booking.findMany({
       where: { ...(branchId ? { branchId } : {}) },
-      include: { service: true, therapist: { select: { id: true, fullName: true } }, branch: true },
+      include: { service: true, therapist: { select: { id: true, fullNameEn: true } }, branch: true },
       orderBy: { startAt: "desc" },
       take: 50,
     }),
     prisma.user.findMany({
       where: { role: "THERAPIST", isActive: true, ...(branchId ? { branchId } : {}) },
-      select: { id: true, fullName: true, branchId: true },
-      orderBy: { fullName: "asc" },
+      select: { id: true, fullNameEn: true, branchId: true },
+      orderBy: { fullNameEn: "asc" },
     }),
   ]);
 
@@ -38,7 +38,7 @@ export default async function ReceptionDashboard() {
 
       <div className="grid gap-4 md:grid-cols-3">
         <div className="stat-card"><p className="label">Upcoming / active</p><p className="mt-3 font-display text-3xl">{upcoming.length}</p></div>
-        <div className="stat-card"><p className="label">Pending confirmation</p><p className="mt-3 font-display text-3xl">{bookings.filter(b=>b.status==="PENDING").length}</p></div>
+        <div className="stat-card"><p className="label">Pending payment</p><p className="mt-3 font-display text-3xl">{bookings.filter(b=>b.status==="PENDING_PAYMENT").length}</p></div>
         <div className="stat-card"><p className="label">Checked in</p><p className="mt-3 font-display text-3xl">{bookings.filter(b=>b.status==="CHECKED_IN").length}</p></div>
       </div>
 
@@ -67,8 +67,8 @@ export default async function ReceptionDashboard() {
                     <div className="text-xs text-[var(--ink-muted)]">{b.branch.nameEn}</div>
                   </td>
                   <td>
-                    <div className="font-medium text-[var(--ink)]">{b.customerName}</div>
-                    <div className="text-xs text-[var(--ink-muted)]">{b.customerPhone}</div>
+                    <div className="font-medium text-[var(--ink)]">{b.guestName}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">{b.guestPhone}</div>
                   </td>
                   <td className="text-sm">{b.service.nameEn}</td>
                   <td className="text-sm">
@@ -77,7 +77,7 @@ export default async function ReceptionDashboard() {
                       <select name="therapistId" className="input !py-2 !text-sm min-w-[180px]" defaultValue={b.therapistId ?? ""}>
                         <option value="">Unassigned</option>
                         {therapists.filter(t => t.branchId === b.branchId).map((t) => (
-                          <option key={t.id} value={t.id}>{t.fullName}</option>
+                          <option key={t.id} value={t.id}>{t.fullNameEn}</option>
                         ))}
                       </select>
                       <button className="border border-[var(--line)] px-3 py-2 text-[0.66rem] font-bold uppercase tracking-[0.08em] hover:bg-[#f5f2ec]">Assign</button>
@@ -87,18 +87,18 @@ export default async function ReceptionDashboard() {
                     <span className={`pill ${
                       b.status === "CONFIRMED" ? "pill-green" :
                       b.status === "CHECKED_IN" ? "pill-blue" :
-                      b.status === "PENDING" ? "pill-gold" :
+                      b.status === "PENDING_PAYMENT" ? "pill-gold" :
                       b.status === "CANCELLED" ? "pill-red" : "pill-gray"
                     }`}>{b.status}</span>
                   </td>
                   <td>
                     <div className="flex flex-wrap gap-2">
-                      {b.status === "PENDING" && (
+                      {b.status === "PENDING_PAYMENT" && (
                         <form action={async () => { "use server"; await updateBookingStatusAction(b.id, "CONFIRMED"); }}>
                           <button className="border border-[var(--line)] px-3 py-2 text-[0.66rem] font-bold uppercase tracking-[0.08em] hover:bg-[#f5f2ec]">Confirm</button>
                         </form>
                       )}
-                      {(b.status === "PENDING" || b.status === "CONFIRMED") && (
+                      {(b.status === "PENDING_PAYMENT" || b.status === "CONFIRMED") && (
                         <form action={async () => { "use server"; await updateBookingStatusAction(b.id, "CHECKED_IN"); }}>
                           <button className="border border-[#cfe0d5] bg-[#f2f8f4] px-3 py-2 text-[0.66rem] font-bold uppercase tracking-[0.08em] text-[#24513b]">Check in</button>
                         </form>

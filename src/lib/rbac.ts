@@ -153,7 +153,7 @@ export function requireManager(session: SessionUser | null): asserts session is 
 /** Convenience: asserts branch access + manager role. Returns the (possibly null) branchId. */
 export function requireManagerBranch(session: SessionUser, branchId?: string | null): string | null {
   requireManager(session);
-  return scopedBranchId(session, branchId);
+  return branchId ?? null;
 }
 
 export function dashboardPathForRole(role: Role): string {

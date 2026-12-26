@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { requireManager } from "@/lib/rbac";
 import { formatETB, formatDateTime } from "@/lib/format";
-import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod } from "@/lib/ethiopian-calendar";
+import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod, formatEthiopianCycle } from "@/lib/ethiopian";
 import { verifyPaymentAction, reviewEditRequestAction, runPayrollAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -19,21 +19,21 @@ export default async function ManagerDashboard() {
     prisma.branch.findMany({ orderBy: { nameEn: "asc" } }),
     prisma.payment.findMany({
       where: { method: "TRANSFER", verificationStatus: "UNVERIFIED" },
-      include: { branch: true, recordedBy: { select: { fullName: true } }, workLog: { include: { service: true, therapist: { select: { fullName: true } } } } },
+      include: { branch: true, recordedBy: { select: { fullNameEn: true } }, workLog: { include: { service: true, therapist: { select: { fullNameEn: true } } } } },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
     prisma.workLogEditRequest.findMany({
       where: { status: "PENDING_MANAGER_APPROVAL" },
       include: {
-        workLog: { include: { service: true, therapist: { select: { fullName: true } }, branch: true } },
-        requestedBy: { select: { fullName: true } },
+        workLog: { include: { service: true, therapist: { select: { fullNameEn: true } }, branch: true } },
+        submittedBy: { select: { fullNameEn: true } },
       },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
     prisma.auditLog.findMany({
-      include: { actor: { select: { fullName: true } }, branch: { select: { nameEn: true } } },
+      include: { actor: { select: { fullNameEn: true } }, branch: { select: { nameEn: true } } },
       orderBy: { createdAt: "desc" },
       take: 12,
     }),
@@ -44,7 +44,7 @@ export default async function ManagerDashboard() {
     }),
     prisma.payrollRun.findMany({
       where: { ethiopianYear: etToday.year, ethiopianMonth: etToday.month },
-      include: { branch: true, lockedBy: { select: { fullName: true } } },
+      include: { branch: true, lockedBy: { select: { fullNameEn: true } } },
       orderBy: { branch: { nameEn: "asc" } },
     }),
   ]);
@@ -114,13 +114,13 @@ export default async function ManagerDashboard() {
                   <td className="whitespace-nowrap">{formatDateTime(p.paidAt)}</td>
                   <td>{p.branch.nameEn}</td>
                   <td className="font-medium">{formatETB(p.amountEtb.toString())}</td>
-                  <td>{p.recordedBy.fullName}</td>
+                  <td>{p.recordedBy.fullNameEn}</td>
                   <td className="text-sm text-[var(--ink-muted)]">
-                    {p.workLog ? `${p.workLog.service.nameEn} · ${p.workLog.therapist.fullName}` : "—"}
+                    {p.workLog ? `${p.workLog.service.nameEn} · ${p.workLog.therapist.fullNameEn}` : "—"}
                   </td>
                   <td>
-                    {p.screenshotPath ? (
-                      <a href={p.screenshotPath} target="_blank" rel="noreferrer" className="underline underline-offset-4 text-[var(--ink)]">View proof</a>
+                    {p.screenshotKey ? (
+                      <a href={`/api/uploads/${p.screenshotKey}`} target="_blank" rel="noreferrer" className="underline underline-offset-4 text-[var(--ink)]">View proof</a>
                     ) : (
                       <span className="pill pill-red">Missing</span>
                     )}
@@ -161,10 +161,10 @@ export default async function ManagerDashboard() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="pill pill-gold">Pending</span>
-                      <span className="text-sm font-medium text-[var(--ink)]">{r.workLog.service.nameEn} · {r.workLog.therapist.fullName}</span>
+                      <span className="text-sm font-medium text-[var(--ink)]">{r.workLog.service.nameEn} · {r.workLog.therapist.fullNameEn}</span>
                       <span className="text-sm text-[var(--ink-muted)]">({r.workLog.branch.nameEn})</span>
                     </div>
-                    <p className="mt-2 text-sm text-[var(--ink-muted)]">Requested by {r.requestedBy.fullName} on {formatDateTime(r.createdAt)}</p>
+                    <p className="mt-2 text-sm text-[var(--ink-muted)]">Requested by {r.submittedBy.fullNameEn} on {formatDateTime(r.createdAt)}</p>
                     <p className="mt-2 text-sm"><span className="font-semibold text-[var(--ink)]">Reason:</span> {r.reason}</p>
                   </div>
                   <div className="flex gap-2">
@@ -211,7 +211,7 @@ export default async function ManagerDashboard() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-medium text-[var(--ink)]">{b.nameEn}</p>
-                    <p className="mt-1 text-sm text-[var(--ink-muted)]">{period.label}</p>
+                    <p className="mt-1 text-sm text-[var(--ink-muted)]">{formatEthiopianCycle(etToday.year, etToday.month)}</p>
                   </div>
                   {run ? (
                     <span className={`pill ${run.status === "LOCKED" ? "pill-green" : "pill-gold"}`}>{run.status}</span>
@@ -221,11 +221,11 @@ export default async function ManagerDashboard() {
                 </div>
                 {run && (
                   <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
-                    <div><p className="text-[var(--ink-muted)]">Revenue</p><p className="font-medium text-[var(--ink)]">{formatETB(run.totalRevenue.toString())}</p></div>
-                    <div><p className="text-[var(--ink-muted)]">Commission</p><p className="font-medium text-[var(--ink)]">{formatETB(run.totalCommission.toString())}</p></div>
+                    <div><p className="text-[var(--ink-muted)]">Services</p><p className="font-medium text-[var(--ink)]">{run.totalServices}</p></div>
+                    <div><p className="text-[var(--ink-muted)]">Commission</p><p className="font-medium text-[var(--ink)]">{formatETB(run.totalCommissionEtb.toString())}</p></div>
                   </div>
                 )}
-                {run?.lockedAt && <p className="mt-3 text-xs text-[var(--ink-muted)]">Locked {formatDateTime(run.lockedAt)} by {run.lockedBy?.fullName ?? "—"}</p>}
+                {run?.lockedAt && <p className="mt-3 text-xs text-[var(--ink-muted)]">Locked {formatDateTime(run.lockedAt)} by {run.lockedBy?.fullNameEn ?? "—"}</p>}
                 <div className="mt-5">
                   {(!run || run.status !== "LOCKED") && (
                     <form action={async () => { "use server"; await runPayrollAction(b.id, etToday.year, etToday.month); }}>
@@ -259,7 +259,7 @@ export default async function ManagerDashboard() {
               {recentAudits.map((a) => (
                 <tr key={a.id}>
                   <td className="whitespace-nowrap text-sm">{formatDateTime(a.createdAt)}</td>
-                  <td>{a.actor?.fullName ?? "System"}</td>
+                  <td>{a.actor?.fullNameEn ?? "System"}</td>
                   <td>{a.branch?.nameEn ?? "—"}</td>
                   <td><span className="pill pill-gray">{a.action}</span></td>
                   <td className="text-sm text-[var(--ink-muted)]">{a.summary}</td>

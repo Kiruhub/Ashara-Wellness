@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { requireRole } from "@/lib/rbac";
 import { formatETB, formatDateTime } from "@/lib/format";
-import { gregorianToEthiopian, ethiopianMonthLabel } from "@/lib/ethiopian-calendar";
+import { gregorianToEthiopian, ethiopianMonthLabel } from "@/lib/ethiopian";
 import { recordWorkLogAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -19,26 +19,23 @@ export default async function AccountantDashboard() {
     branchId ? prisma.branch.findUnique({ where: { id: branchId } }) : null,
     prisma.user.findMany({
       where: { role: "THERAPIST", isActive: true, ...(branchId ? { branchId } : {}) },
-      orderBy: { fullName: "asc" },
-      select: { id: true, fullName: true },
+      orderBy: { fullNameEn: "asc" },
+      select: { id: true, fullNameEn: true },
     }),
     prisma.branchService.findMany({
-      where: { isActive: true, service: { isActive: true }, ...(branchId ? { branchId } : {}) },
+      where: { isAvailable: true, service: { isActive: true }, ...(branchId ? { branchId } : {}) },
       include: { service: true, branch: true },
       orderBy: { service: { nameEn: "asc" } },
     }),
     prisma.serviceWorkLog.findMany({
       where: { ...(branchId ? { branchId } : {}), status: "COMPLETED" },
-      include: { service: true, therapist: { select: { fullName: true } }, branch: true },
+      include: { service: true, therapist: { select: { fullNameEn: true } }, branch: true },
       orderBy: { createdAt: "desc" },
       take: 15,
     }),
   ]);
 
-  // de-dupe services by serviceId for the form (branch-scoped accountant sees one branch)
-  const serviceOptions = branchId
-    ? services.filter((s) => s.branchId === branchId)
-    : services;
+  const serviceOptions = branchId ? services.filter((s) => s.branchId === branchId) : services;
 
   const monthTotals = recentLogs
     .filter((l) => l.ethiopianYear === et.year && l.ethiopianMonth === et.month)
@@ -87,7 +84,7 @@ export default async function AccountantDashboard() {
                 <label className="label">Branch</label>
                 <select name="branchId" className="input" required>
                   <option value="">Select branch</option>
-                  {[...new Map(serviceOptions.map(s => [s.branchId, s.branch])).values()].map((b: any) => (
+                  {[...new Map(serviceOptions.map((s) => [s.branchId, s.branch])).values()].map((b) => (
                     <option key={b.id} value={b.id}>{b.nameEn}</option>
                   ))}
                 </select>
@@ -109,14 +106,14 @@ export default async function AccountantDashboard() {
               <select name="therapistId" className="input" required>
                 <option value="">Select therapist</option>
                 {therapists.map((t) => (
-                  <option key={t.id} value={t.id}>{t.fullName}</option>
+                  <option key={t.id} value={t.id}>{t.fullNameEn}</option>
                 ))}
               </select>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label">Performed at</label>
-                <input type="datetime-local" name="performedAt" className="input" required defaultValue={new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)} />
+                <label className="label">Completed at</label>
+                <input type="datetime-local" name="completedAt" className="input" required defaultValue={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)} />
               </div>
               <div>
                 <label className="label">Price (ETB)</label>
@@ -125,8 +122,8 @@ export default async function AccountantDashboard() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="label">Commission %</label>
-                <input type="number" step="0.01" name="commissionPct" className="input" required placeholder="e.g. 30" />
+                <label className="label">Commission % (optional)</label>
+                <input type="number" step="0.01" name="commissionPct" className="input" placeholder="Auto from branch service" />
               </div>
               <div>
                 <label className="label">Notes (optional)</label>
@@ -134,7 +131,7 @@ export default async function AccountantDashboard() {
               </div>
             </div>
             <button type="submit" className="btn-primary w-full">Save work log</button>
-            <p className="text-xs leading-6 text-[var(--ink-muted)]">Commission is calculated as price × (percentage / 100) and assigned to the Ethiopian month of the performed date.</p>
+            <p className="text-xs leading-6 text-[var(--ink-muted)]">Commission is calculated as price × (percentage / 100) and assigned to the Ethiopian month of the completed date.</p>
           </form>
         </section>
 
@@ -161,8 +158,8 @@ export default async function AccountantDashboard() {
               <tbody>
                 {recentLogs.map((l) => (
                   <tr key={l.id}>
-                    <td className="whitespace-nowrap text-sm">{formatDateTime(l.performedAt)}</td>
-                    <td>{l.therapist.fullName}</td>
+                    <td className="whitespace-nowrap text-sm">{formatDateTime(l.completedAt)}</td>
+                    <td>{l.therapist.fullNameEn}</td>
                     <td>{l.service.nameEn}</td>
                     <td>{formatETB(l.priceEtb.toString())}</td>
                     <td className="font-medium text-[var(--moss)]">{formatETB(l.commissionAmount.toString())} <span className="text-[var(--ink-muted)] font-normal">({Number(l.commissionPct)}%)</span></td>

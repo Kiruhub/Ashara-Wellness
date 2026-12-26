@@ -95,6 +95,7 @@ export const calendarEventSchema = z
     branchId: z.string().min(1).optional(),
     type: z.enum(["DAY_OFF", "PERSONAL_BOOKING"]),
     title: z.string().trim().max(160).optional().nullable(),
+    notes: z.string().trim().max(1000).optional().nullable(),
     startAt: isoDate,
     endAt: isoDate,
   })

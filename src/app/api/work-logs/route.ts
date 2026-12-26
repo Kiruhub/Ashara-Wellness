@@ -48,6 +48,7 @@ export async function GET(request: Request) {
       priceEtb: decimalToNumber(l.priceEtb),
       commissionPct: decimalToNumber(l.commissionPct),
       commissionAmount: decimalToNumber(l.commissionAmount),
+      therapistName: l.therapist.fullNameEn,
     }));
     return NextResponse.json({
       workLogs: serialized,

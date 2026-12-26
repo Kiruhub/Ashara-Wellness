@@ -1,11 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
-import { requireRole, assertBranchScope, HttpError } from "@/lib/rbac";
 import { logAudit } from "@/lib/audit";
-import { inventoryItemSchema, inventoryLogSchema } from "@/lib/validators";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { assertBranchScope, HttpError, requireRole } from "@/lib/rbac";
+import { inventoryItemCreateSchema, inventoryLogSchema } from "@/lib/validation";
 
 export async function createInventoryItemAction(formData: FormData) {
   const session = await getSession();
@@ -13,38 +13,40 @@ export async function createInventoryItemAction(formData: FormData) {
 
   const raw = {
     branchId: String(formData.get("branchId") ?? ""),
+    sku: String(formData.get("sku") ?? ""),
     nameEn: String(formData.get("nameEn") ?? ""),
-    nameAm: (formData.get("nameAm") as string) || null,
-    sku: (formData.get("sku") as string) || null,
-    type: String(formData.get("type") ?? "CONSUMABLE"),
-    unit: String(formData.get("unit") ?? "unit"),
-    quantity: String(formData.get("quantity") ?? "0"),
-    reorderLevel: String(formData.get("reorderLevel") ?? "0"),
+    nameAm: String(formData.get("nameAm") ?? ""),
+    category: String(formData.get("category") ?? "CONSUMABLE"),
+    unit: String(formData.get("unit") ?? "pcs"),
+    quantityOnHand: String(formData.get("quantityOnHand") ?? "0"),
+    reorderLevel: String(formData.get("reorderLevel") ?? "5"),
+    unitCostEtb: String(formData.get("unitCostEtb") ?? "0"),
   };
-  const parsed = inventoryItemSchema.safeParse(raw);
+  const parsed = inventoryItemCreateSchema.safeParse(raw);
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid item");
 
   const item = await prisma.inventoryItem.create({
     data: {
       branchId: parsed.data.branchId,
+      sku: parsed.data.sku,
       nameEn: parsed.data.nameEn,
-      nameAm: parsed.data.nameAm ?? null,
-      sku: parsed.data.sku ?? null,
-      type: parsed.data.type,
+      nameAm: parsed.data.nameAm,
+      category: parsed.data.category,
       unit: parsed.data.unit,
-      quantity: parsed.data.quantity,
+      quantityOnHand: parsed.data.quantityOnHand,
       reorderLevel: parsed.data.reorderLevel,
+      unitCostEtb: parsed.data.unitCostEtb,
     },
   });
 
   await logAudit({
     branchId: item.branchId,
     actorUserId: session.id,
-    action: "INVENTORY_ITEM_CREATED",
+    action: "INVENTORY.ITEM_CREATE",
     entityType: "InventoryItem",
     entityId: item.id,
     summary: `Inventory item created: ${item.nameEn}`,
-    afterJson: raw as any,
+    afterJson: parsed.data,
   });
 
   revalidatePath("/dashboard/inventory");
@@ -64,20 +66,17 @@ export async function recordInventoryLogAction(formData: FormData) {
   const parsed = inventoryLogSchema.safeParse(raw);
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0]?.message ?? "Invalid inventory log");
   const data = parsed.data;
-  const branchId = assertBranchScope(session, data.branchId);
+  const branchId = assertBranchScope(session, raw.branchId);
 
   const item = await prisma.inventoryItem.findUnique({ where: { id: data.itemId } });
   if (!item || item.branchId !== branchId) throw new HttpError(400, "Item not found in this branch.");
 
-  const qty = Number(data.quantity);
-  if (qty <= 0) throw new HttpError(400, "Quantity must be positive");
-
-  const current = Number(item.quantity);
+  const qty = data.quantity;
+  const current = Number(item.quantityOnHand);
   let next = current;
   switch (data.type) {
     case "RESTOCK":
     case "TRANSFER_IN":
-    case "ADJUSTMENT":
       next = current + qty;
       break;
     case "USED_FINISHED":
@@ -88,28 +87,30 @@ export async function recordInventoryLogAction(formData: FormData) {
   if (next < 0) throw new HttpError(400, "Insufficient stock for this movement.");
 
   await prisma.$transaction(async (tx) => {
-    await tx.inventoryItem.update({ where: { id: item.id }, data: { quantity: next } });
+    await tx.inventoryItem.update({ where: { id: item.id }, data: { quantityOnHand: next } });
     await tx.inventoryLog.create({
       data: {
         branchId,
         itemId: item.id,
-        actorUserId: session.id,
+        recordedById: session.id,
         type: data.type,
         quantity: qty,
         balanceAfter: next,
+        bookingId: data.bookingId ?? null,
         note: data.note ?? null,
       },
     });
     await tx.auditLog.create({
       data: {
         branchId,
-        actorUserId: session.id,
-        action: "INVENTORY_MOVEMENT",
+        actorId: session.id,
+        actorRole: session.role,
+        action: "INVENTORY.MOVEMENT",
         entityType: "InventoryItem",
         entityId: item.id,
         summary: `${data.type} ${qty} ${item.unit} for ${item.nameEn} (balance ${next})`,
-        beforeJson: { quantity: current } as any,
-        afterJson: { quantity: next, type: data.type, movementQty: qty } as any,
+        beforeJson: { quantityOnHand: current },
+        afterJson: { quantityOnHand: next, type: data.type, movementQty: qty },
       },
     });
   });

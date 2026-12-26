@@ -39,12 +39,12 @@ describe("Ethiopian calendar conversion (deterministic UTC)", () => {
     expect(gregorianToEthiopian("2026-01-01T00:00:00.000Z")).toEqual({
       year: 2018,
       month: 4,
-      day: 22,
+      day: 23,
     });
     expect(gregorianToEthiopian("2026-12-26T00:00:00.000Z")).toEqual({
       year: 2019,
       month: 4,
-      day: 16,
+      day: 17,
     });
   });
 
@@ -90,7 +90,7 @@ describe("Ethiopian calendar conversion (deterministic UTC)", () => {
 
   it("keeps epoch day arithmetic consistent across year start boundaries", () => {
     const start = ethiopianYearStartMs(2019);
-    expect(start + 365 * 86_400_000).toBe(ethiopianYearStartMs(2020)); // 2019 is leap
+    expect(start + 366 * 86_400_000).toBe(ethiopianYearStartMs(2020)); // 2019 is leap
     expect(ethiopianYearStartMs(2020) + 365 * 86_400_000).toBe(ethiopianYearStartMs(2021));
   });
 });

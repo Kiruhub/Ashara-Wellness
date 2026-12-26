@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { requireRole } from "@/lib/rbac";
 import { formatETB, formatDateTime } from "@/lib/format";
-import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod } from "@/lib/ethiopian-calendar";
+import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod } from "@/lib/ethiopian";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function TherapistDashboard() {
     prisma.serviceWorkLog.findMany({
       where: { therapistId, status: "COMPLETED" },
       include: { service: true, branch: true },
-      orderBy: { performedAt: "desc" },
+      orderBy: { completedAt: "desc" },
       take: 50,
     }),
     prisma.serviceWorkLog.aggregate({
@@ -32,14 +32,14 @@ export default async function TherapistDashboard() {
       where: {
         therapistId,
         startAt: { gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) },
-        status: { in: ["PENDING", "CONFIRMED", "CHECKED_IN"] },
+        status: { in: ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN"] },
       },
       include: { service: true, branch: true },
       orderBy: { startAt: "asc" },
       take: 20,
     }),
     prisma.staffCalendarEvent.findMany({
-      where: { staffUserId: therapistId, endAt: { gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) } },
+      where: { userId: therapistId, endAt: { gte: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000) } },
       orderBy: { startAt: "asc" },
       take: 30,
     }),
@@ -93,7 +93,7 @@ export default async function TherapistDashboard() {
               <tbody>
                 {logs.map((l) => (
                   <tr key={l.id}>
-                    <td className="whitespace-nowrap text-sm">{formatDateTime(l.performedAt)}</td>
+                    <td className="whitespace-nowrap text-sm">{formatDateTime(l.completedAt)}</td>
                     <td>{l.service.nameEn}</td>
                     <td className="text-sm text-[var(--ink-muted)]">{l.branch.nameEn}</td>
                     <td>{formatETB(l.priceEtb.toString())}</td>
@@ -123,7 +123,7 @@ export default async function TherapistDashboard() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-medium text-[var(--ink)]">{b.service.nameEn}</p>
-                      <p className="mt-1 text-sm text-[var(--ink-muted)]">{b.customerName} · {b.branch.nameEn}</p>
+                      <p className="mt-1 text-sm text-[var(--ink-muted)]">{b.guestName} · {b.branch.nameEn}</p>
                     </div>
                     <span className="pill pill-blue">{b.status}</span>
                   </div>

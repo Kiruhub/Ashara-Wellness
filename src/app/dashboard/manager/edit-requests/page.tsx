@@ -10,7 +10,7 @@ export default async function ManagerEditRequestsPage() {
   const session = await getSession();
   requireManager(session);
   const requests = await prisma.workLogEditRequest.findMany({
-    include: { workLog: { include: { service: true, therapist: { select: { fullName: true } }, branch: true } }, requestedBy: { select: { fullName: true } }, reviewedBy: { select: { fullName: true } } },
+    include: { workLog: { include: { service: true, therapist: { select: { fullNameEn: true } }, branch: true } }, submittedBy: { select: { fullNameEn: true } }, reviewedBy: { select: { fullNameEn: true } } },
     orderBy: { createdAt: "desc" },
     take: 100,
   });
@@ -32,12 +32,12 @@ export default async function ManagerEditRequestsPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`pill ${r.status === "PENDING_MANAGER_APPROVAL" ? "pill-gold" : r.status === "APPROVED" ? "pill-green" : "pill-red"}`}>{r.status}</span>
-                    <span className="text-sm font-medium text-[var(--ink)]">{r.workLog.service.nameEn} · {r.workLog.therapist.fullName}</span>
+                    <span className="text-sm font-medium text-[var(--ink)]">{r.workLog.service.nameEn} · {r.workLog.therapist.fullNameEn}</span>
                     <span className="text-sm text-[var(--ink-muted)]">({r.workLog.branch.nameEn})</span>
                   </div>
-                  <p className="mt-2 text-sm text-[var(--ink-muted)]">Requested by {r.requestedBy.fullName} · {formatDateTime(r.createdAt)}</p>
+                  <p className="mt-2 text-sm text-[var(--ink-muted)]">Requested by {r.submittedBy.fullNameEn} · {formatDateTime(r.createdAt)}</p>
                   <p className="mt-2 text-sm"><span className="font-semibold">Reason:</span> {r.reason}</p>
-                  {r.reviewedBy && <p className="mt-1 text-xs text-[var(--ink-muted)]">Reviewed by {r.reviewedBy.fullName} {r.reviewedAt ? `on ${formatDateTime(r.reviewedAt)}` : ""}</p>}
+                  {r.reviewedBy && <p className="mt-1 text-xs text-[var(--ink-muted)]">Reviewed by {r.reviewedBy.fullNameEn} {r.reviewedAt ? `on ${formatDateTime(r.reviewedAt)}` : ""}</p>}
                 </div>
                 {r.status === "PENDING_MANAGER_APPROVAL" && (
                   <div className="flex gap-2">

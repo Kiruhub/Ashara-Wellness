@@ -9,7 +9,7 @@ export default async function ManagerBookingsPage() {
   const session = await getSession();
   requireManager(session);
   const bookings = await prisma.booking.findMany({
-    include: { service: true, therapist: { select: { fullName: true } }, branch: true },
+    include: { service: true, therapist: { select: { fullNameEn: true } }, branch: true },
     orderBy: { startAt: "desc" },
     take: 200,
   });
@@ -29,10 +29,10 @@ export default async function ManagerBookingsPage() {
               <tr key={b.id}>
                 <td className="whitespace-nowrap text-sm">{formatDateTime(b.startAt)}</td>
                 <td className="text-sm">{b.branch.nameEn}</td>
-                <td><div className="text-sm font-medium">{b.customerName}</div><div className="text-xs text-[var(--ink-muted)]">{b.customerPhone}</div></td>
+                <td><div className="text-sm font-medium">{b.guestName}</div><div className="text-xs text-[var(--ink-muted)]">{b.guestPhone}</div></td>
                 <td className="text-sm">{b.service.nameEn}</td>
-                <td className="text-sm">{b.therapist?.fullName ?? <span className="text-[var(--ink-muted)]">Unassigned</span>}</td>
-                <td><span className={`pill ${b.status === "CONFIRMED" ? "pill-green" : b.status === "CHECKED_IN" ? "pill-blue" : b.status === "PENDING" ? "pill-gold" : b.status === "CANCELLED" ? "pill-red" : "pill-gray"}`}>{b.status}</span></td>
+                <td className="text-sm">{b.therapist?.fullNameEn ?? <span className="text-[var(--ink-muted)]">Unassigned</span>}</td>
+                <td><span className={`pill ${b.status === "CONFIRMED" ? "pill-green" : b.status === "CHECKED_IN" ? "pill-blue" : b.status === "PENDING_PAYMENT" ? "pill-gold" : b.status === "CANCELLED" ? "pill-red" : "pill-gray"}`}>{b.status}</span></td>
                 <td className="text-xs text-[var(--ink-muted)]">{b.source}</td>
               </tr>
             ))}

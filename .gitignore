@@ -23,3 +23,6 @@ Cakefile
 
 # production
 .DS_Store
+
+# TypeScript incremental build info
+*.tsbuildinfo

@@ -15,20 +15,18 @@ export default async function CalendarPage() {
 
   const [events, staff, branches] = await Promise.all([
     prisma.staffCalendarEvent.findMany({
-      where: isManager ? {} : { OR: [{ staffUserId: session.id }, { branchId: branchId! }] },
-      include: { staff: { select: { id: true, fullName: true, role: true } }, branch: { select: { nameEn: true } } },
+      where: isManager ? {} : { OR: [{ userId: session.id }, { branchId: branchId! }] },
+      include: { user: { select: { id: true, fullNameEn: true, role: true } }, branch: { select: { nameEn: true } } },
       orderBy: { startAt: "desc" },
       take: 100,
     }),
     isManager
-      ? prisma.user.findMany({ where: { isActive: true, role: { in: ["THERAPIST", "RECEPTIONIST", "ACCOUNTANT"] } }, select: { id: true, fullName: true, branchId: true, role: true }, orderBy: { fullName: "asc" } })
-      : prisma.user.findMany({ where: { id: session.id }, select: { id: true, fullName: true, branchId: true, role: true } }),
+      ? prisma.user.findMany({ where: { isActive: true, role: { in: ["THERAPIST", "RECEPTIONIST", "ACCOUNTANT"] } }, select: { id: true, fullNameEn: true, branchId: true, role: true }, orderBy: { fullNameEn: "asc" } })
+      : prisma.user.findMany({ where: { id: session.id }, select: { id: true, fullNameEn: true, branchId: true, role: true } }),
     prisma.branch.findMany({ orderBy: { nameEn: "asc" } }),
   ]);
 
-  const visibleEvents = isManager ? events : events.filter(e => e.staffUserId === session.id || session.role !== "THERAPIST" ? true : e.staffUserId === session.id);
-  // Therapist sees only own; others in branch see branch events (useful for reception). Tighten for therapist:
-  const filtered = session.role === "THERAPIST" ? events.filter(e => e.staffUserId === session.id) : visibleEvents;
+  const filtered = session.role === "THERAPIST" ? events.filter((e) => e.userId === session.id) : events;
 
   return (
     <div className="space-y-8">
@@ -36,7 +34,7 @@ export default async function CalendarPage() {
         <p className="section-kicker">Calendar</p>
         <h1 className="font-display mt-4 text-4xl tracking-tight text-[var(--ink)]">Staff calendar</h1>
         <p className="mt-2 text-sm text-[var(--ink-muted)]">
-          Personal booking blocks and day-off entries. Active blocks automatically hide conflicting slots from public booking.
+          Personal booking blocks and day-off entries. Approved blocks automatically hide conflicting slots from public booking.
         </p>
       </div>
 
@@ -47,16 +45,16 @@ export default async function CalendarPage() {
             <div>
               <label className="label">Staff member</label>
               {isManager ? (
-                <select name="staffUserId" className="input" required>
+                <select name="userId" className="input" required>
                   <option value="">Select staff</option>
                   {staff.map((s) => (
-                    <option key={s.id} value={s.id}>{s.fullName} ({s.role})</option>
+                    <option key={s.id} value={s.id}>{s.fullNameEn} ({s.role})</option>
                   ))}
                 </select>
               ) : (
                 <>
-                  <input type="hidden" name="staffUserId" value={session.id} />
-                  <div className="input bg-[#f8f6f2]">{session.fullName}</div>
+                  <input type="hidden" name="userId" value={session.id} />
+                  <div className="input bg-[#f8f6f2]">{session.fullNameEn}</div>
                 </>
               )}
             </div>
@@ -80,7 +78,7 @@ export default async function CalendarPage() {
               </div>
               <div>
                 <label className="label">Title</label>
-                <input name="title" className="input" required placeholder="e.g. Day off / Personal appointment" />
+                <input name="title" className="input" placeholder="e.g. Day off / Personal appointment" />
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -98,7 +96,7 @@ export default async function CalendarPage() {
               <input name="notes" className="input" placeholder="Optional" />
             </div>
             <button type="submit" className="btn-primary w-full">Save calendar entry</button>
-            <p className="text-xs text-[var(--ink-muted)]">Day-off entries from non-managers are marked PENDING for manager approval; personal blocks are active immediately.</p>
+            <p className="text-xs text-[var(--ink-muted)]">Day-off entries from non-managers are marked PENDING_APPROVAL for manager approval; personal blocks are active immediately.</p>
           </form>
         </section>
 
@@ -115,7 +113,7 @@ export default async function CalendarPage() {
                 {filtered.map((e) => (
                   <tr key={e.id}>
                     <td>
-                      <div className="font-medium text-[var(--ink)]">{e.staff.fullName}</div>
+                      <div className="font-medium text-[var(--ink)]">{e.user.fullNameEn}</div>
                       <div className="text-xs text-[var(--ink-muted)]">{e.branch.nameEn}</div>
                     </td>
                     <td>
@@ -126,14 +124,14 @@ export default async function CalendarPage() {
                       <div>{formatDateTime(e.startAt)}</div>
                       <div className="text-[var(--ink-muted)]">to {formatDateTime(e.endAt)}</div>
                     </td>
-                    <td><span className={`pill ${e.status === "ACTIVE" || e.status === "APPROVED" ? "pill-green" : e.status === "PENDING" ? "pill-gold" : "pill-gray"}`}>{e.status}</span></td>
+                    <td><span className={`pill ${e.approvalStatus === "APPROVED" ? "pill-green" : e.approvalStatus === "PENDING_APPROVAL" ? "pill-gold" : "pill-gray"}`}>{e.approvalStatus}</span></td>
                     <td>
-                      {isManager && e.status === "PENDING" ? (
+                      {isManager && e.approvalStatus === "PENDING_APPROVAL" ? (
                         <div className="flex gap-2">
                           <form action={async () => { "use server"; await updateCalendarEventStatusAction(e.id, "APPROVED"); }}>
                             <button className="border border-[#cfe0d5] bg-[#f2f8f4] px-2 py-1.5 text-[0.65rem] font-bold uppercase">Approve</button>
                           </form>
-                          <form action={async () => { "use server"; await updateCalendarEventStatusAction(e.id, "CANCELLED"); }}>
+                          <form action={async () => { "use server"; await updateCalendarEventStatusAction(e.id, "REJECTED"); }}>
                             <button className="border border-[#f0d8d4] bg-[#fbf3f2] px-2 py-1.5 text-[0.65rem] font-bold uppercase">Reject</button>
                           </form>
                         </div>

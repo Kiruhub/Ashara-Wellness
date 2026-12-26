@@ -1,4 +1,4 @@
-import type { BranchCode, Prisma, PrismaClient, ServiceCategory } from "@prisma/client";
+import type { BookingStatus, BranchCode, Prisma, PrismaClient, ServiceCategory } from "@prisma/client";
 import { eatSlotToUtc, utcToEatSlots } from "./ethiopian";
 import { HttpError } from "./rbac";
 
@@ -9,7 +9,7 @@ export interface Slot {
   therapistIds: string[];
 }
 
-const ACTIVE_BOOKING_STATUSES = ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN", "COMPLETED"];
+const ACTIVE_BOOKING_STATUSES: BookingStatus[] = ["PENDING_PAYMENT", "CONFIRMED", "CHECKED_IN", "COMPLETED"];
 
 /** Strict branch service policy enforced on both public reads and staff writes. */
 export function assertBranchServiceEligible(
@@ -92,7 +92,6 @@ export async function getAvailableSlots(params: ConflictCheckParams): Promise<Sl
         branchId,
         isActive: true,
         ...(therapistId ? { id: therapistId } : {}),
-        OR: [{ services: { none: {} } }, { services: { some: { id: serviceId } } }],
       },
       select: { id: true },
     }),
@@ -180,12 +179,8 @@ export async function assertSlotFree(
 
   const therapist = await tx.user.findFirst({
     where: { id: therapistId, role: "THERAPIST", branchId, isActive: true },
-    include: { services: { select: { id: true } } },
   });
   if (!therapist) throw new HttpError(400, "Therapist is not active at this branch");
-  if (therapist.services.length > 0 && !therapist.services.some((s) => s.id === serviceId)) {
-    throw new HttpError(400, "Therapist is not qualified for this service");
-  }
 
   const [bookingConflict, eventConflict] = await Promise.all([
     tx.booking.count({

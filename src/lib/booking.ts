@@ -68,7 +68,6 @@ export async function getSlotsForBranch(params: {
         role: "THERAPIST",
         branchId,
         isActive: true,
-        OR: [{ services: { none: {} } }, { services: { some: { id: serviceId } } }],
       },
       select: { id: true, fullNameEn: true, fullNameAm: true },
       orderBy: { fullNameEn: "asc" },
@@ -156,7 +155,7 @@ export async function createBooking(raw: unknown, actor: SessionUser | null) {
         endAt: new Date(startAt.getTime() + branchService.service.durationMinutes * 60_000),
         source: isStaffBooking ? "WALK_IN" : "ONLINE",
         status: isStaffBooking ? "CHECKED_IN" : "PENDING_PAYMENT",
-        createdById: actor?.id ?? null,
+        createdByUserId: actor?.id ?? null,
       },
       include: {
         branch: { select: { code: true, nameEn: true, nameAm: true } },

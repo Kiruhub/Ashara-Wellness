@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { requireManager } from "@/lib/rbac";
 import { formatETB, formatDateTime } from "@/lib/format";
-import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod } from "@/lib/ethiopian-calendar";
+import { gregorianToEthiopian, ethiopianMonthLabel, getSettlementPeriod, formatEthiopianCycle } from "@/lib/ethiopian";
 import { runPayrollAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -16,19 +16,18 @@ export default async function ManagerPayrollPage() {
 
   const [branches, runs, logs] = await Promise.all([
     prisma.branch.findMany({ orderBy: { nameEn: "asc" } }),
-    prisma.payrollRun.findMany({ include: { branch: true, lockedBy: { select: { fullName: true } } }, orderBy: [{ ethiopianYear: "desc" }, { ethiopianMonth: "desc" }, { branch: { nameEn: "asc" } }], take: 50 }),
+    prisma.payrollRun.findMany({ include: { branch: true, lockedBy: { select: { fullNameEn: true } } }, orderBy: [{ ethiopianYear: "desc" }, { ethiopianMonth: "desc" }, { branch: { nameEn: "asc" } }], take: 50 }),
     prisma.serviceWorkLog.findMany({
-      where: { ethiopianYear: et.year, ethiopianMonth: et.month, status: "COMPLETED" },
-      include: { therapist: { select: { fullName: true } }, branch: true, service: true },
-      orderBy: [{ branch: { nameEn: "asc" } }, { therapist: { fullName: "asc" } }],
+      where: { ethiopianYear: et.year, ethiopianMonth: et.month },
+      include: { therapist: { select: { fullNameEn: true } }, branch: true, service: true },
+      orderBy: [{ branch: { nameEn: "asc" } }, { therapist: { fullNameEn: "asc" } }],
     }),
   ]);
 
-  // Per-therapist summary for current month
   const summary = new Map<string, { therapist: string; branch: string; revenue: number; commission: number; count: number }>();
   for (const l of logs) {
     const k = `${l.branchId}:${l.therapistId}`;
-    const row = summary.get(k) ?? { therapist: l.therapist.fullName, branch: l.branch.nameEn, revenue: 0, commission: 0, count: 0 };
+    const row = summary.get(k) ?? { therapist: l.therapist.fullNameEn, branch: l.branch.nameEn, revenue: 0, commission: 0, count: 0 };
     row.revenue += Number(l.priceEtb);
     row.commission += Number(l.commissionAmount);
     row.count += 1;
@@ -57,11 +56,11 @@ export default async function ManagerPayrollPage() {
               </div>
               {run && (
                 <div className="mt-4 grid grid-cols-2 gap-4 text-sm">
-                  <div><p className="text-[var(--ink-muted)]">Revenue</p><p className="font-medium">{formatETB(run.totalRevenue.toString())}</p></div>
-                  <div><p className="text-[var(--ink-muted)]">Commission</p><p className="font-medium">{formatETB(run.totalCommission.toString())}</p></div>
+                  <div><p className="text-[var(--ink-muted)]">Services</p><p className="font-medium">{run.totalServices}</p></div>
+                  <div><p className="text-[var(--ink-muted)]">Commission</p><p className="font-medium">{formatETB(run.totalCommissionEtb.toString())}</p></div>
                 </div>
               )}
-              {run?.lockedAt && <p className="mt-3 text-xs text-[var(--ink-muted)]">Locked {formatDateTime(run.lockedAt)} by {run.lockedBy?.fullName ?? "—"}</p>}
+              {run?.lockedAt && <p className="mt-3 text-xs text-[var(--ink-muted)]">Locked {formatDateTime(run.lockedAt)} by {run.lockedBy?.fullNameEn ?? "—"}</p>}
               <div className="mt-5">
                 {(!run || run.status !== "LOCKED") && (
                   <form action={async () => { "use server"; await runPayrollAction(b.id, et.year, et.month); }}>
@@ -99,16 +98,16 @@ export default async function ManagerPayrollPage() {
         <h2 className="font-display text-2xl text-[var(--ink)]">Payroll run history</h2>
         <div className="table-wrap">
           <table className="data-table">
-            <thead><tr><th>Period</th><th>Branch</th><th>Status</th><th>Revenue</th><th>Commission</th><th>Locked</th></tr></thead>
+            <thead><tr><th>Period</th><th>Branch</th><th>Status</th><th>Services</th><th>Commission</th><th>Locked</th></tr></thead>
             <tbody>
               {runs.map((r) => (
                 <tr key={r.id}>
-                  <td className="text-sm">{r.label}</td>
+                  <td className="text-sm">{formatEthiopianCycle(r.ethiopianYear, r.ethiopianMonth)}</td>
                   <td className="text-sm">{r.branch.nameEn}</td>
                   <td><span className={`pill ${r.status === "LOCKED" ? "pill-green" : "pill-gold"}`}>{r.status}</span></td>
-                  <td>{formatETB(r.totalRevenue.toString())}</td>
-                  <td className="font-medium">{formatETB(r.totalCommission.toString())}</td>
-                  <td className="text-sm text-[var(--ink-muted)]">{r.lockedAt ? `${formatDateTime(r.lockedAt)} by ${r.lockedBy?.fullName ?? "—"}` : "—"}</td>
+                  <td>{r.totalServices}</td>
+                  <td className="font-medium">{formatETB(r.totalCommissionEtb.toString())}</td>
+                  <td className="text-sm text-[var(--ink-muted)]">{r.lockedAt ? `${formatDateTime(r.lockedAt)} by ${r.lockedBy?.fullNameEn ?? "—"}` : "—"}</td>
                 </tr>
               ))}
               {runs.length === 0 && <tr><td colSpan={6} className="text-center text-sm text-[var(--ink-muted)] py-8">No payroll runs yet.</td></tr>}

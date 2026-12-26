@@ -8,7 +8,7 @@ import { formatEthiopianDate, getEthiopianCycleAtEat } from "@/lib/ethiopian";
 
 export const dynamic = "force-dynamic";
 
-function nameOf(locale: Locale, en: string, am: string) {
+function nameOf(locale: Locale, en: string | null, am: string | null) {
   return locale === "am" ? am : en;
 }
 

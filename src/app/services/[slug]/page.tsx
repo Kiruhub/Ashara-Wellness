@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 
 export const dynamic = "force-dynamic";
 
-function nameOf(locale: Locale, en: string, am: string) {
+function nameOf(locale: Locale, en: string | null, am: string | null) {
   return locale === "am" ? am : en;
 }
 

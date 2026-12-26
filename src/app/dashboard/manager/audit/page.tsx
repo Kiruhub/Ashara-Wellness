@@ -9,7 +9,7 @@ export default async function ManagerAuditPage() {
   const session = await getSession();
   requireManager(session);
   const logs = await prisma.auditLog.findMany({
-    include: { actor: { select: { fullName: true } }, branch: { select: { nameEn: true } } },
+    include: { actor: { select: { fullNameEn: true } }, branch: { select: { nameEn: true } } },
     orderBy: { createdAt: "desc" },
     take: 200,
   });
@@ -28,7 +28,7 @@ export default async function ManagerAuditPage() {
             {logs.map((a) => (
               <tr key={a.id}>
                 <td className="whitespace-nowrap text-sm">{formatDateTime(a.createdAt)}</td>
-                <td className="text-sm">{a.actor?.fullName ?? "System"}</td>
+                <td className="text-sm">{a.actor?.fullNameEn ?? "System"}</td>
                 <td className="text-sm">{a.branch?.nameEn ?? "—"}</td>
                 <td><span className="pill pill-gray">{a.action}</span></td>
                 <td className="text-xs text-[var(--ink-muted)]">{a.entityType}{a.entityId ? ` · ${a.entityId.slice(-8)}` : ""}</td>

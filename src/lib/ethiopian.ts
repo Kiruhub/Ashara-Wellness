@@ -152,7 +152,7 @@ export function cycleKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
 
-export function parseCycleKey(key: string): EthiopianCycle {
+export function parseCycleKey(key: string): Pick<EthiopianCycle, "year" | "month"> {
   const match = /^(\d{4})-(\d{2})$/.exec(key);
   if (!match) throw new RangeError(`Invalid cycle key: ${key}`);
   const year = Number(match[1]);
@@ -273,4 +273,28 @@ export function getEthiopianCycleAtEat(instant: Date | string | number): Ethiopi
 /** Local Ethiopian date now helper (UTC midnight of today in EAT). */
 export function eatTodayUtcMidnight(now: Date = new Date()): Date {
   return new Date(utcMidnightMs(now.getTime() + EAT_OFFSET_MS));
+}
+
+/** Human-readable Ethiopian month label used across dashboards. */
+export function ethiopianMonthLabel(month: number, lang: Lang = "en"): string {
+  return monthName(month, lang);
+}
+
+/**
+ * Settlement period descriptor for a single Ethiopian month.
+ * Months 1..12 settle on the 30th; Pagume (13) settles at year-end on its last day (5 or 6).
+ */
+export function getSettlementPeriod(year: number, month: number) {
+  const lastDay = daysInEthiopianMonth(year, month);
+  const mm = String(month).padStart(2, "0");
+  return {
+    year,
+    month,
+    label: `${monthName(month, "en")} ${year} EC`,
+    periodStartEt: `${year}-${mm}-01`,
+    periodEndEt: `${year}-${mm}-${String(lastDay).padStart(2, "0")}`,
+    settlementDay: lastDay,
+    isPagume: month === 13,
+    cutoffDate: getSettlementDate(year, month),
+  };
 }
