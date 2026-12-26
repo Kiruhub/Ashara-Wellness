@@ -4,6 +4,8 @@ import { getLocale, t, type Locale } from "@/lib/i18n";
 import { utcToEatSlots } from "@/lib/ethiopian";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { DbNotice } from "@/components/db-notice";
+import { safeDbRead } from "@/lib/db-fallback";
 import { BookingForm } from "./booking-form";
 
 export const dynamic = "force-dynamic";
@@ -20,26 +22,45 @@ export default async function BookPage({
   const sp = await searchParams;
   const locale = getLocale(sp.lang);
 
-  const [branches, allBranchServices, therapists] = await Promise.all([
-    prisma.branch.findMany({
-      where: { isActive: true },
-      orderBy: { code: "asc" },
-      select: {
-        id: true, code: true, nameEn: true, nameAm: true,
-        addressEn: true, addressAm: true, openHour: true, closeHour: true,
-      },
-    }),
-    prisma.branchService.findMany({
-      where: { isAvailable: true, branch: { isActive: true }, service: { isActive: true } },
-      include: { service: true },
-      orderBy: { service: { sortOrder: "asc" } },
-    }),
-    prisma.user.findMany({
-      where: { role: "THERAPIST", isActive: true },
-      select: { id: true, fullNameEn: true, fullNameAm: true, branchId: true },
-      orderBy: { fullNameEn: "asc" },
-    }),
+  const [branchResult, serviceResult, therapistResult] = await Promise.all([
+    safeDbRead(
+      "book.branches",
+      () =>
+        prisma.branch.findMany({
+          where: { isActive: true },
+          orderBy: { code: "asc" },
+          select: {
+            id: true, code: true, nameEn: true, nameAm: true,
+            addressEn: true, addressAm: true, openHour: true, closeHour: true,
+          },
+        }),
+      [],
+    ),
+    safeDbRead(
+      "book.branchServices",
+      () =>
+        prisma.branchService.findMany({
+          where: { isAvailable: true, branch: { isActive: true }, service: { isActive: true } },
+          include: { service: true },
+          orderBy: { service: { sortOrder: "asc" } },
+        }),
+      [],
+    ),
+    safeDbRead(
+      "book.therapists",
+      () =>
+        prisma.user.findMany({
+          where: { role: "THERAPIST", isActive: true },
+          select: { id: true, fullNameEn: true, fullNameAm: true, branchId: true },
+          orderBy: { fullNameEn: "asc" },
+        }),
+      [],
+    ),
   ]);
+  const branches = branchResult.data;
+  const allBranchServices = serviceResult.data;
+  const therapists = therapistResult.data;
+  const dbReady = branchResult.ok && serviceResult.ok && therapistResult.ok;
 
   const branchServices = allBranchServices
     .filter((bs) => {
@@ -72,6 +93,7 @@ export default async function BookPage({
       <SiteHeader locale={locale} />
       <main className="flex-1 px-6 py-14 lg:px-10 lg:py-20">
         <div className="mx-auto max-w-7xl">
+          {!dbReady && <div className="mb-8"><DbNotice locale={locale} /></div>}
           <Link href={`/?lang=${locale}`} className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)] hover:text-[var(--ink)]">
             ← {t("brand", locale)}
           </Link>

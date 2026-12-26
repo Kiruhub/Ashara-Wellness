@@ -5,6 +5,8 @@ import { getLocale, t, type Locale } from "@/lib/i18n";
 import { formatETB } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { DbNotice } from "@/components/db-notice";
+import { safeDbRead } from "@/lib/db-fallback";
 
 export const dynamic = "force-dynamic";
 
@@ -23,15 +25,34 @@ export default async function ServiceDetailPage({
   const { lang } = await searchParams;
   const locale = getLocale(lang);
 
-  const service = await prisma.service.findUnique({
-    where: { slug },
-    include: {
-      branchServices: {
-        where: { isAvailable: true, branch: { isActive: true } },
-        include: { branch: true },
-      },
-    },
-  });
+  const result = await safeDbRead(
+    "service.detail",
+    () =>
+      prisma.service.findUnique({
+        where: { slug },
+        include: {
+          branchServices: {
+            where: { isAvailable: true, branch: { isActive: true } },
+            include: { branch: true },
+          },
+        },
+      }),
+    null,
+  );
+  if (!result.ok) {
+    return (
+      <div className="min-h-screen bg-[var(--paper)] flex flex-col">
+        <SiteHeader locale={locale} />
+        <main className="flex-1 px-6 py-14 lg:px-10 lg:py-20">
+          <div className="mx-auto max-w-3xl">
+            <DbNotice locale={locale} />
+          </div>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+  const service = result.data;
   if (!service || !service.isActive) notFound();
 
   const visible = service.branchServices.filter(

@@ -4,6 +4,8 @@ import { getLocale, t, type Locale } from "@/lib/i18n";
 import { formatETB } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { DbNotice } from "@/components/db-notice";
+import { safeDbRead } from "@/lib/db-fallback";
 import { formatEthiopianDate, getEthiopianCycleAtEat } from "@/lib/ethiopian";
 
 export const dynamic = "force-dynamic";
@@ -20,15 +22,26 @@ export default async function Home({
   const { lang } = await searchParams;
   const locale = getLocale(lang);
 
-  const [branches, branchServices, todayEth] = await Promise.all([
-    prisma.branch.findMany({ where: { isActive: true }, orderBy: { code: "asc" } }),
-    prisma.branchService.findMany({
-      where: { isAvailable: true, service: { isActive: true }, branch: { isActive: true } },
-      include: { service: true, branch: { select: { id: true, code: true } } },
-      orderBy: { service: { sortOrder: "asc" } },
-    }),
-    Promise.resolve(getEthiopianCycleAtEat(new Date())),
+  const [branchResult, serviceResult] = await Promise.all([
+    safeDbRead(
+      "home.branches",
+      () => prisma.branch.findMany({ where: { isActive: true }, orderBy: { code: "asc" } }),
+      [],
+    ),
+    safeDbRead(
+      "home.branchServices",
+      () =>
+        prisma.branchService.findMany({
+          where: { isAvailable: true, service: { isActive: true }, branch: { isActive: true } },
+          include: { service: true, branch: { select: { id: true, code: true } } },
+          orderBy: { service: { sortOrder: "asc" } },
+        }),
+      [],
+    ),
   ]);
+  const branches = branchResult.data;
+  const branchServices = serviceResult.data;
+  const dbReady = branchResult.ok && serviceResult.ok;
 
   const uniqueServices = new Map<string, (typeof branchServices)[number]>();
   for (const bs of branchServices) {
@@ -39,6 +52,7 @@ export default async function Home({
   return (
     <div className="min-h-screen bg-[var(--paper)] flex flex-col">
       <SiteHeader locale={locale} />
+      {!dbReady && <DbNotice locale={locale} />}
       <main className="flex-1">
         {/* Hero */}
         <section className="border-b border-[var(--line)]">
