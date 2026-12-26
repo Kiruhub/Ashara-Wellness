@@ -130,8 +130,13 @@ export function assertBranchAccess(user: SessionUser, branchId: string): void {
   }
 }
 
-export function scopedBranchId(user: SessionUser, requested?: string | null): string | null {
-  return user.role === "MANAGER" ? (requested ?? null) : user.branchId;
+export function assertBranchScope(session: SessionUser, requested?: string | null): string {
+  const branchId = session.role === "MANAGER" ? requested ?? null : session.branchId;
+  if (!branchId) throw new HttpError(400, "Branch is required");
+  if (session.role !== "MANAGER" && (!session.branchId || session.branchId !== branchId)) {
+    throw new HttpError(403, "You do not have access to this branch");
+  }
+  return branchId;
 }
 
 /** Therapists are strictly read-only and isolated to their own records. */
@@ -139,6 +144,16 @@ export function assertNotTherapistMutation(user: SessionUser): void {
   if (user.role === "THERAPIST") {
     throw new HttpError(403, "Therapist accounts are read-only");
   }
+}
+
+export function requireManager(session: SessionUser | null): asserts session is SessionUser {
+  requireRole(session, ["MANAGER"]);
+}
+
+/** Convenience: asserts branch access + manager role. Returns the (possibly null) branchId. */
+export function requireManagerBranch(session: SessionUser, branchId?: string | null): string | null {
+  requireManager(session);
+  return scopedBranchId(session, branchId);
 }
 
 export function dashboardPathForRole(role: Role): string {
