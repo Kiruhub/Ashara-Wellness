@@ -42,6 +42,11 @@ export function BranchSelectionProvider({
   const [branch, setBranchState] = useState<BranchCode>(initialBranch);
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
+  // Reflect query-param locale on <html lang> for assistive tech (layout cannot read searchParams).
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   useEffect(() => {
     const onPopState = () => {
       const url = new URL(window.location.href);
