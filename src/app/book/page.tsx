@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getLocale, t, type Locale } from "@/lib/i18n";
 import { utcToEatSlots } from "@/lib/ethiopian";
+import { formatHourRange } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DbNotice } from "@/components/db-notice";
@@ -128,7 +129,7 @@ export default async function BookPage({
                 todayEAT={todayEAT}
               />
             </div>
-            <aside className="bg-[#f3eee7] p-7 lg:p-10 space-y-8">
+            <aside className="bg-[#f2efe8] p-7 lg:p-10 space-y-8">
               <div>
                 <p className="label">{locale === "am" ? "የክፍያ መመሪያ" : "Payment guidance"}</p>
                 <p className="mt-3 text-sm leading-7 text-[var(--ink-muted)]">
@@ -143,7 +144,7 @@ export default async function BookPage({
                   {branches.map((b) => (
                     <li key={b.id} className="flex items-start justify-between gap-4">
                       <span>{nameOf(locale, b.nameEn, b.nameAm)}</span>
-                      <span className="whitespace-nowrap">{b.openHour}:00–{b.closeHour}:00 EAT</span>
+                      <span className="whitespace-nowrap">{formatHourRange(b.openHour, b.closeHour)}</span>
                     </li>
                   ))}
                 </ul>
@@ -152,8 +153,8 @@ export default async function BookPage({
                 <p className="label">{locale === "am" ? "ምርጫዎች" : "Selected treatment"}</p>
                 <p className="mt-3 text-xs leading-6 text-[var(--ink-muted)]">
                   {locale === "am"
-                    ? "የፒያሳ ቅርንጫፍ ሪፍሌክሶሎጂና የጸደቁ ተጨማሪ አገልግሎቶችን ብቻ ያቀርባል።"
-                    : "Kazanchis offers strictly reflexology and approved branch add-ons."}
+                    ? "የሪፍሌክሶሎጂ ስቱዲዮ ሪፍሌክሶሎጂና የጸደቁ ተጨማሪ አገልግሎቶችን ብቻ ያቀርባል።"
+                    : "Our Reflexology Studio offers strictly reflexology and approved branch add-ons."}
                 </p>
                 <p className="mt-2 text-xs text-[var(--ink-muted)]">
                   {t("duration", locale)} · {t("price", locale)} (ETB)
@@ -163,7 +164,7 @@ export default async function BookPage({
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter locale={locale} />
     </div>
   );
 }

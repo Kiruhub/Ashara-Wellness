@@ -1,37 +1,85 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
+import { BRAND_CONTACT } from "@/lib/brand";
+import { t, type Locale } from "@/lib/i18n";
 
-export function SiteFooter() {
+export function SiteFooter({ locale = "en" }: { locale?: Locale }) {
   return (
-    <footer className="border-t border-[var(--line)] bg-[#f3eee7]">
-      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-4 lg:px-10">
-        <div className="lg:col-span-2">
-          <BrandLogo className="h-16 w-auto" alt="Ashara Wellness" />
-          <p className="mt-4 font-display text-xl tracking-[0.08em] text-[var(--ink)]">ASHARA WELLNESS</p>
-          <p className="mt-4 max-w-md text-sm leading-7 text-[var(--ink-muted)]">
-            A calm, professional wellness destination in Addis Ababa. Massage, reflexology, and holistic therapies
-            delivered with care across our Bole and Kazanchis branches.
+    <footer className="border-t border-[#e5dccb] bg-[#f2efe8]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-12 lg:px-10">
+        <div className="lg:col-span-4">
+          <Link href={`/?lang=${locale}`} aria-label="Ashara Wellness">
+            <BrandLogo className="h-16 w-auto" alt="Ashara Wellness" />
+          </Link>
+          <p className="font-display mt-5 text-2xl leading-snug text-[#275016]">
+            {t("tagline", locale)}
           </p>
+          <p className="mt-3 max-w-sm text-sm leading-7 text-[var(--ink-muted)]">
+            {locale === "am"
+              ? "የስፓ ሕክምናዎቻችን ከባህላዊ አገልግሎቶች በላይ ሆነው ሰውነትዎን፣ አእምሮዎንና መንፈስዎን በሙሉ ያድሳሉና ይመልሳሉ።"
+              : "Our spa treatments go beyond traditional services to completely restore and positively rejuvenate your whole self — body, mind and soul."}
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold uppercase tracking-[0.12em]">
+            {BRAND_CONTACT.socials.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border border-[#d9cdb8] bg-white px-3 py-1.5 text-[#275016] transition-colors hover:border-[#b69865] hover:text-[#095d40]"
+              >
+                {s.label}
+              </a>
+            ))}
+          </div>
         </div>
-        <div>
-          <p className="label">Branches</p>
-          <ul className="mt-4 space-y-2 text-sm text-[var(--ink-muted)]">
-            <li>Bole (Full Spa) — +251 11 000 0001</li>
-            <li>Kazanchis (Reflexology) — +251 11 000 0002</li>
+
+        <div className="lg:col-span-4">
+          <p className="label !text-[#b69865]">{t("contact", locale)}</p>
+          <ul className="mt-4 space-y-3 text-sm leading-6 text-[#275016]">
+            <li>
+              <a
+                href={BRAND_CONTACT.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#b69865] hover:underline underline-offset-4"
+              >
+                {locale === "am" ? BRAND_CONTACT.addressAm : BRAND_CONTACT.addressEn}
+              </a>
+            </li>
+            <li>
+              <a href={`tel:${BRAND_CONTACT.phoneTel}`} className="font-semibold hover:text-[#b69865]">
+                {BRAND_CONTACT.phoneDisplay}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${BRAND_CONTACT.email}`} className="hover:text-[#b69865] hover:underline underline-offset-4">
+                {BRAND_CONTACT.email}
+              </a>
+            </li>
+            <li className="text-[var(--ink-muted)]">
+              <span className="font-semibold text-[#275016]">{locale === "am" ? "የእገዛ ሰዓታት: " : "Assistance Hours: "}</span>
+              {locale === "am" ? BRAND_CONTACT.hoursAm : BRAND_CONTACT.hoursEn}
+            </li>
           </ul>
         </div>
-        <div>
-          <p className="label">For Staff</p>
-          <ul className="mt-4 space-y-2 text-sm">
-            <li><Link href="/login" className="text-[var(--ink-muted)] hover:text-[var(--ink)] underline underline-offset-4">Staff login</Link></li>
-            <li><Link href="/book" className="text-[var(--ink-muted)] hover:text-[var(--ink)] underline underline-offset-4">Public booking</Link></li>
+
+        <div className="lg:col-span-4">
+          <p className="label !text-[#b69865]">{locale === "am" ? "ማስፈንጠሪያዎች" : "Explore"}</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><Link href={`/?lang=${locale}#services`} className="text-[#275016] hover:text-[#b69865]">{t("services", locale)}</Link></li>
+            <li><Link href={`/?lang=${locale}#branches`} className="text-[#275016] hover:text-[#b69865]">{t("branches", locale)}</Link></li>
+            <li><Link href={`/?lang=${locale}#about`} className="text-[#275016] hover:text-[#b69865]">{t("about", locale)}</Link></li>
+            <li><Link href={`/?lang=${locale}#gallery`} className="text-[#275016] hover:text-[#b69865]">{t("gallery", locale)}</Link></li>
+            <li><Link href={`/book?lang=${locale}`} className="font-semibold text-[#095d40] hover:text-[#b69865]">{t("scheduleAppointment", locale)}</Link></li>
+            <li><Link href="/login" className="text-[var(--ink-muted)] hover:text-[#095d40] underline underline-offset-4">{t("login", locale)}</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-[var(--line)] px-6 py-5 text-xs tracking-wide text-[var(--ink-muted)] lg:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <span>© {new Date().getFullYear()} Ashara Wellness. All rights reserved.</span>
-          <span className="font-ethiopic">አዲስ አበባ፣ ኢትዮጵያ</span>
+      <div className="bg-[#095d40] px-6 py-4 text-xs tracking-wide text-white lg:px-10">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <span>Copyright © {new Date().getFullYear()} Ashara Wellness. All rights reserved.</span>
+          <span className="text-[#e7dbc4]">{locale === "am" ? BRAND_CONTACT.addressAm : BRAND_CONTACT.addressEn}</span>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { getLocale, t, type Locale } from "@/lib/i18n";
+import { categoryLabel, getLocale, t, type Locale } from "@/lib/i18n";
 import { formatETB } from "@/lib/format";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -48,7 +48,7 @@ export default async function ServiceDetailPage({
             <DbNotice locale={locale} />
           </div>
         </main>
-        <SiteFooter />
+        <SiteFooter locale={locale} />
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default async function ServiceDetailPage({
           </Link>
           <div className="mt-8 grid gap-px border border-[var(--line)] bg-[var(--line)] lg:grid-cols-[1.1fr_0.9fr]">
             <div className="card p-8 lg:p-12">
-              <p className="section-kicker">{service.category}</p>
+              <p className="section-kicker">{categoryLabel(service.category, locale)}</p>
               <h1 className="font-display mt-6 text-4xl tracking-tight text-[var(--ink)] sm:text-6xl">
                 {nameOf(locale, service.nameEn, service.nameAm)}
               </h1>
@@ -82,15 +82,17 @@ export default async function ServiceDetailPage({
               <div className="mt-10 flex flex-wrap gap-8 border-t border-[var(--line)] pt-6 text-sm">
                 <div>
                   <p className="label">{t("duration", locale)}</p>
-                  <p className="text-[var(--ink)]">{service.durationMinutes} {t("minutes", locale)}</p>
+                  <p className="text-[var(--ink)]">
+                    {service.durationMinutes > 0 ? `${service.durationMinutes} ${t("minutes", locale)}` : "—"}
+                  </p>
                 </div>
                 <div>
                   <p className="label">{locale === "am" ? "አይነት" : "Category"}</p>
-                  <p className="text-[var(--ink)]">{service.category}</p>
+                  <p className="text-[var(--ink)]">{categoryLabel(service.category, locale)}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-[#fbf9f5] p-8 lg:p-12">
+            <div className="bg-[#f2efe8] p-8 lg:p-12">
               <p className="label">{locale === "am" ? "በቅርንጫፍ ይገኛል" : "Available at"}</p>
               <div className="mt-5 space-y-4">
                 {visible.map((bs) => (
@@ -124,7 +126,7 @@ export default async function ServiceDetailPage({
           </div>
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter locale={locale} />
     </div>
   );
 }

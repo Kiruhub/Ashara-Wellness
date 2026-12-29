@@ -21,7 +21,9 @@ enum BranchCode {
 
 enum ServiceCategory {
   MASSAGE
+  PHYSICAL_THERAPY
   REFLEXOLOGY
+  MIND_BODY
   HOLISTIC
   ADDON
   RETAIL
@@ -97,8 +99,8 @@ model Branch {
   addressEn   String?
   addressAm   String?
   phone       String?
-  openHour    Int        @default(9) // EAT wall-clock hour
-  closeHour   Int        @default(20) // EAT wall-clock hour
+  openHour    Float      @default(8.5) // EAT wall-clock hour (8.5 = 8:30 AM)
+  closeHour   Float      @default(18) // EAT wall-clock hour (18 = 6:00 PM)
   isActive    Boolean    @default(true)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt

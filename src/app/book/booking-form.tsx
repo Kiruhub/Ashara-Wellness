@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPublicBookingAction, getAvailableSlotsAction, type Slot } from "./actions";
 import { t, type Locale } from "@/lib/i18n";
-import { formatETB } from "@/lib/format";
+import { formatETB, formatHourRange } from "@/lib/format";
 
 type BranchOpt = {
   id: string;
@@ -206,14 +206,14 @@ export function BookingForm({
               key={b.id}
               type="button"
               onClick={() => handleBranchChange(b.id)}
-              className={`p-5 text-left transition-colors ${branchId === b.id ? "bg-[var(--ink)] text-[#f8f6f2]" : "bg-[var(--paper)] text-[var(--ink)] hover:bg-[#f3eee7]"}`}
+              className={`p-5 text-left transition-colors ${branchId === b.id ? "bg-[#095d40] text-white" : "bg-white text-[var(--ink)] hover:bg-[#f2efe8]"}`}
             >
               <span className={`pill ${branchId === b.id ? "pill-gold" : "pill-gray"}`}>
                 {b.code === "FULL_SPA" ? t("fullSpa", locale) : t("reflexologyOnly", locale)}
               </span>
               <p className="font-display mt-3 text-xl">{nameOf(b.nameEn, b.nameAm)}</p>
-              <p className={`mt-1 text-xs ${branchId === b.id ? "text-[#d7d2c7]" : "text-[var(--ink-muted)]"}`}>
-                {nameOf(b.addressEn, b.addressAm)} · {b.openHour}:00–{b.closeHour}:00 EAT
+              <p className={`mt-1 text-xs ${branchId === b.id ? "text-[#dcebe3]" : "text-[var(--ink-muted)]"}`}>
+                {nameOf(b.addressEn, b.addressAm)} · {formatHourRange(b.openHour, b.closeHour)}
               </p>
             </button>
           ))}

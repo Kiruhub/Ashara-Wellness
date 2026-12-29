@@ -45,8 +45,8 @@ Demo accounts (`prisma/seed.ts`) all share the password `Ashara2026!`:
 | Role | Email |
 | --- | --- |
 | MANAGER | `manager@ashara.et` |
-| ACCOUNTANT | `accountant.bole@ashara.et` |
-| RECEPTIONIST | `reception.bole@ashara.et` |
+| ACCOUNTANT | `accountant.spa@ashara.et` |
+| RECEPTIONIST | `reception.spa@ashara.et` |
 | THERAPIST | `therapist.amina@ashara.et` |
 
 ## Deploying to Vercel
@@ -76,6 +76,6 @@ npx vitest run
 
 ## Key workflows
 
-- **Branch-first public booking**: Bole (`FULL_SPA`) offers the full menu; Kazanchis (`REFLEXOLOGY_ONLY`) offers reflexology plus approved add-ons.
+- **Branch-first public booking**: Ashara Wellness Full Spa (`FULL_SPA`) offers the full menu; Ashara Reflexology Studio (`REFLEXOLOGY_ONLY`) offers reflexology plus approved add-ons. Both at Cape Verde St, Addis Ababa.
 - **Commissions**: `price_etb * (commission_pct / 100)`, calculated in integer cents; settlement cycles close on the Ethiopian 30th day (Pagume folded into 1 Meskerem).
 - **Audit & approvals**: immutable `AuditLog`, `WorkLogEditRequest` diff approval with mandatory reason, manager-verified transfer screenshots, and calendar blocks/days-off that hide public slots.

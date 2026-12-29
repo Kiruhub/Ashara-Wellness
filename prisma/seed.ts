@@ -21,57 +21,90 @@ async function main() {
   const [bole, kazanchis] = await Promise.all([
     prisma.branch.upsert({
       where: { code: BranchCode.FULL_SPA },
-      update: { openHour: 9, closeHour: 20, isActive: true },
+      update: {
+        nameEn: "Ashara Wellness — Full Spa",
+        nameAm: "አሻራ ዌልነስ — ሙሉ ስፓ",
+        addressEn: "Cape Verde St, Addis Ababa",
+        addressAm: "ኬፕ ቨርዴ ጎዳና፣ አዲስ አበባ",
+        phone: "094 451 5052",
+        openHour: 8.5,
+        closeHour: 18,
+        isActive: true,
+      },
       create: {
         code: BranchCode.FULL_SPA,
-        nameEn: "Bole — Full Spa",
-        nameAm: "ቦሌ — ሙሉ ስፓ",
-        addressEn: "Bole Road, Addis Ababa",
-        addressAm: "የቦሌ መንገድ፣ አዲስ አበባ",
-        phone: "+251 11 000 0001",
-        openHour: 9,
-        closeHour: 20,
+        nameEn: "Ashara Wellness — Full Spa",
+        nameAm: "አሻራ ዌልነስ — ሙሉ ስፓ",
+        addressEn: "Cape Verde St, Addis Ababa",
+        addressAm: "ኬፕ ቨርዴ ጎዳና፣ አዲስ አበባ",
+        phone: "094 451 5052",
+        openHour: 8.5,
+        closeHour: 18,
       },
     }),
     prisma.branch.upsert({
       where: { code: BranchCode.REFLEXOLOGY_ONLY },
-      update: { openHour: 9, closeHour: 19, isActive: true },
+      update: {
+        nameEn: "Ashara Reflexology Studio",
+        nameAm: "አሻራ የሪፍሌክሶሎጂ ስቱዲዮ",
+        addressEn: "Cape Verde St, Addis Ababa",
+        addressAm: "ኬፕ ቨርዴ ጎዳና፣ አዲስ አበባ",
+        phone: "094 451 5052",
+        openHour: 8.5,
+        closeHour: 18,
+        isActive: true,
+      },
       create: {
         code: BranchCode.REFLEXOLOGY_ONLY,
-        nameEn: "Kazanchis — Reflexology Studio",
-        nameAm: "ካዛንቺስ — የሪፍሌክሶሎጂ ስቱዲዮ",
-        addressEn: "Kazanchis, Addis Ababa",
-        addressAm: "ካዛንቺስ፣ አዲስ አበባ",
-        phone: "+251 11 000 0002",
-        openHour: 9,
-        closeHour: 19,
+        nameEn: "Ashara Reflexology Studio",
+        nameAm: "አሻራ የሪፍሌክሶሎጂ ስቱዲዮ",
+        addressEn: "Cape Verde St, Addis Ababa",
+        addressAm: "ኬፕ ቨርዴ ጎዳና፣ አዲስ አበባ",
+        phone: "094 451 5052",
+        openHour: 8.5,
+        closeHour: 18,
       },
     }),
   ]);
 
-  const serviceDefs = [
-    { slug: "swedish-massage-60", nameEn: "Swedish Massage (60 min)", nameAm: "ስዊድን ማሳጅ (60 ደቂቃ)", descriptionEn: "Full-body relaxation massage.", descriptionAm: "የሙሉ ሰውነት ዘና የሚያደርግ ማሳጅ።", category: ServiceCategory.MASSAGE, durationMinutes: 60, defaultCommissionPct: 30, sortOrder: 1 },
-    { slug: "deep-tissue-massage-60", nameEn: "Deep Tissue Massage (60 min)", nameAm: "ዲፕ ቲሹ ማሳጅ (60 ደቂቃ)", descriptionEn: "Focused release of chronic muscular tension.", descriptionAm: "የረጅም ጊዜ የጡንቻ ውጥረትን ለመፍታት።", category: ServiceCategory.MASSAGE, durationMinutes: 60, defaultCommissionPct: 35, sortOrder: 2 },
-    { slug: "hot-stone-therapy-75", nameEn: "Hot Stone Therapy (75 min)", nameAm: "የሙቅ ድንጋይ ሕክምና (75 ደቂቃ)", descriptionEn: "Warm basalt stones for deep calm.", descriptionAm: "ለጥልቅ ዘና የሚሆኑ ሙቅ ድንጋዮች።", category: ServiceCategory.HOLISTIC, durationMinutes: 75, defaultCommissionPct: 30, sortOrder: 3 },
-    { slug: "foot-reflexology-45", nameEn: "Foot Reflexology (45 min)", nameAm: "የእግር ሪፍሌክሶሎጂ (45 ደቂቃ)", descriptionEn: "Targeted foot pressure points.", descriptionAm: "በእግር ላይ የታለመ ግፊት ሕክምና።", category: ServiceCategory.REFLEXOLOGY, durationMinutes: 45, defaultCommissionPct: 35, sortOrder: 4 },
-    { slug: "full-body-reflexology-60", nameEn: "Full Body Reflexology (60 min)", nameAm: "የሙሉ ሰውነት ሪፍሌክሶሎጂ (60 ደቂቃ)", descriptionEn: "Whole-body reflex point balancing.", descriptionAm: "የሙሉ ሰውነት የሪፍሌክስ ነጥቦች ሚዛን።", category: ServiceCategory.REFLEXOLOGY, durationMinutes: 60, defaultCommissionPct: 35, sortOrder: 5 },
-    { slug: "aromatherapy-addon-15", nameEn: "Essential Oil Add-On (15 min)", nameAm: "የአስፈላጊ ዘይት ተጨማሪ (15 ደቂቃ)", descriptionEn: "Approved branch add-on for reflexology sessions.", descriptionAm: "ለሪፍሌክሶሎጂ ክፍለ ጊዜ የጸደቀ ተጨማሪ አገልግሎት።", category: ServiceCategory.ADDON, durationMinutes: 15, defaultCommissionPct: 25, sortOrder: 6 },
-    { slug: "ashara-balm-50ml", nameEn: "Ashara Healing Balm (50 ml)", nameAm: "የአሻራ ፈውስ ቅባት (50 ሚሊ)", descriptionEn: "House-blended botanical balm for retail sale.", descriptionAm: "ለችርቻሮ ሽያጭ የሚዘጋጅ የእፅዋት ቅባት።", category: ServiceCategory.RETAIL, durationMinutes: 0, defaultCommissionPct: 0, sortOrder: 7 },
-    { slug: "massage-oil-consumable", nameEn: "Massage Oil (per session)", nameAm: "የማሳጅ ዘይት (በክፍለ ጊዜ)", descriptionEn: "Consumable oil tracked per treatment.", descriptionAm: "በእያንዳንዱ ህክምና የሚከታተል የሚጠቀም ዘይት።", category: ServiceCategory.CONSUMABLE, durationMinutes: 0, defaultCommissionPct: 0, sortOrder: 8 },
-    { slug: "herbal-tea-ritual-30", nameEn: "Herbal Tea Ritual (30 min)", nameAm: "የእፅዋት ሻይ ሥነ ሥርዓት (30 ደቂቃ)", descriptionEn: "Guided Ethiopian herbal tea ritual.", descriptionAm: "የኢትዮጵያ የእፅዋት ሻይ መስተንግዶ።", category: ServiceCategory.HOLISTIC, durationMinutes: 30, defaultCommissionPct: 25, sortOrder: 9 },
+  const serviceDefs: Array<{
+    slug: string; nameEn: string; nameAm: string; descriptionEn: string; descriptionAm: string;
+    category: ServiceCategory; durationMinutes: number; defaultCommissionPct: number; sortOrder: number; isActive?: boolean;
+  }> = [
+    // Physical Therapies (asharawellness.com)
+    { slug: "physiotherapy-60", nameEn: "Physiotherapy", nameAm: "ፊዚዮቴራፒ", descriptionEn: "Targeted physical therapy to restore mobility, ease pain and support recovery through guided therapeutic movement.", descriptionAm: "እንቅስቃሴን ለማመልከት፣ ሕመምን ለመቀነስና ለማገገሚያ የሚረዳ የተዘጋጀ የእንቅስቃሴ ሕክምና።", category: ServiceCategory.PHYSICAL_THERAPY, durationMinutes: 60, defaultCommissionPct: 30, sortOrder: 1 },
+    { slug: "sports-therapy-60", nameEn: "Sports Therapy", nameAm: "የስፖርት ሕክምና", descriptionEn: "Performance and recovery-focused therapy addressing muscle strain, flexibility and injury prevention.", descriptionAm: "የጡንቻ ውጥረትን፣ የንቅናት ችሎታንና የዕረፍት ማገገሚያን የሚያተኩር የስፖርት ሕክምና።", category: ServiceCategory.PHYSICAL_THERAPY, durationMinutes: 60, defaultCommissionPct: 30, sortOrder: 2 },
+    { slug: "cupping-therapy-45", nameEn: "Cupping Therapy", nameAm: "የኩፒንግ ሕክምና", descriptionEn: "Traditional suction cup therapy that stimulates circulation, relieves deep tension and supports natural healing.", descriptionAm: "የደም ዝውውርን በማሳደግ የጡንቻ ውጥረትን የሚፈታ ባህላዊ የመጭመቂያ ሕክምና።", category: ServiceCategory.PHYSICAL_THERAPY, durationMinutes: 45, defaultCommissionPct: 30, sortOrder: 3 },
+    // Massage Treatments (asharawellness.com)
+    { slug: "hot-stone-therapy-75", nameEn: "Hot Stone Therapy", nameAm: "የሙቅ ድንጋይ ሕክምና", descriptionEn: "Smooth heated basalt stones melt away muscle tension and calm the nervous system for deep relaxation.", descriptionAm: "ሙቅ ድንጋዮች የጡንቻ ውጥረትን በመፍታት ጥልቅ ዘና ለመስጠት የሚረዱ ሕክምና።", category: ServiceCategory.MASSAGE, durationMinutes: 75, defaultCommissionPct: 30, sortOrder: 4 },
+    { slug: "swedish-massage-60", nameEn: "Swedish Massage", nameAm: "ስዊድን ማሳጅ", descriptionEn: "Classic full-body massage with long, flowing strokes to improve circulation and induce total relaxation.", descriptionAm: "የደም ዝውውርን ለመሻሻልና ለሙሉ የሰውነት ዘና የሚረዳ የሰለጠነ ማሳጅ።", category: ServiceCategory.MASSAGE, durationMinutes: 60, defaultCommissionPct: 30, sortOrder: 5 },
+    { slug: "deep-tissue-massage-60", nameEn: "Deep Tissue Massage", nameAm: "ዲፕ ቲሹ ማሳጅ", descriptionEn: "Slow, deliberate pressure targeting deeper muscle layers to release chronic tension and stiffness.", descriptionAm: "የረጅም ጊዜ የጡንቻ ውጥረትንና ጥረትን ለመፍታት የታለመ ጥልቅ ግፊት ማሳጅ።", category: ServiceCategory.MASSAGE, durationMinutes: 60, defaultCommissionPct: 35, sortOrder: 6 },
+    { slug: "traditional-massage-60", nameEn: "Traditional Massage Techniques", nameAm: "የባህል የማሳጅ ዘዴዎች", descriptionEn: "Time-honoured traditional massage techniques that restore natural balance, comfort and vitality.", descriptionAm: "ሚዛንና ኃይልን ለመመለስ የሚረዱ የተላለፉ ባህላዊ የማሳጅ ዘዴዎች።", category: ServiceCategory.MASSAGE, durationMinutes: 60, defaultCommissionPct: 30, sortOrder: 7 },
+    // Mind-Body Practices (asharawellness.com)
+    { slug: "yoga-session-60", nameEn: "Yoga", nameAm: "ዮጋ", descriptionEn: "Guided postures, breathwork and mindful stillness to reconnect body and mind and spark inner balance.", descriptionAm: "ሰውነትንና አእምሮን ለማገናኘት የሚረዱ የተመራ የዮጋ እንቅስቃሴዎችና የመተንፈሻ ልምምዶች።", category: ServiceCategory.MIND_BODY, durationMinutes: 60, defaultCommissionPct: 25, sortOrder: 8 },
+    { slug: "foot-reflexology-45", nameEn: "Foot Reflexology", nameAm: "የእግር ሪፍሌክሶሎጂ", descriptionEn: "Targeted pressure on reflex points of the feet to restore energy flow and relaxation throughout the body.", descriptionAm: "በእግር ላይ ያሉትን የሪፍሌክስ ነጥቦች በማነጣጠል ለሙሉ ሰውነት ዘና የሚረዳ ሕክምና።", category: ServiceCategory.REFLEXOLOGY, durationMinutes: 45, defaultCommissionPct: 35, sortOrder: 9 },
+    { slug: "full-body-reflexology-60", nameEn: "Full Body Reflexology", nameAm: "የሙሉ ሰውነት ሪፍሌክሶሎጂ", descriptionEn: "Whole-body reflex point balancing that encourages natural healing and restores inner calm.", descriptionAm: "የሰውነቱን የሪፍሌክስ ነጥቦች በማመጣጠን የውስጥ ሰላምን የሚመልስ ሕክምና።", category: ServiceCategory.REFLEXOLOGY, durationMinutes: 60, defaultCommissionPct: 35, sortOrder: 10 },
+    { slug: "eft-emotional-freedom-45", nameEn: "EFT (Emotional Freedom Techniques)", nameAm: "ኢሞሽናል ፍሪደም ቴክኒክስ (EFT)", descriptionEn: "Gentle tapping therapy combined with mindful focus to release emotional stress, anxiety and inner blockages.", descriptionAm: "የአእምሮ ውጥረትንና ጭንቀትን ለመፍታት የሚረዳ ለስላሳ የመታፈን (ታፕኒንግ) ልምምድና የስነ-ልቦና ትኩረት።", category: ServiceCategory.MIND_BODY, durationMinutes: 45, defaultCommissionPct: 25, sortOrder: 11 },
+    // Supporting ERP add-on / retail / consumable items (not listed as core therapies)
+    { slug: "aromatherapy-addon-15", nameEn: "Essential Oil Add-On", nameAm: "የአስፈላጊ ዘይት ተጨማሪ", descriptionEn: "Approved aromatic essential oil add-on to complement your session.", descriptionAm: "ክፍለ ጊዜዎን ለማሟያ የጸደቀ የአስፈላጊ ዘይት ተጨማሪ አገልግሎት።", category: ServiceCategory.ADDON, durationMinutes: 15, defaultCommissionPct: 25, sortOrder: 12 },
+    { slug: "ashara-balm-50ml", nameEn: "Ashara Botanical Balm (50 ml)", nameAm: "የአሻራ የእፅዋት ቅባት (50 ሚሊ)", descriptionEn: "Botanical balm available for retail purchase at reception.", descriptionAm: "በመቀበያ ቦታ ለችርቻሮ ሽያጭ የሚገኝ የእፅዋት ቅባት።", category: ServiceCategory.RETAIL, durationMinutes: 0, defaultCommissionPct: 0, sortOrder: 13 },
+    { slug: "massage-oil-consumable", nameEn: "Massage Oil (per session)", nameAm: "የማሳጅ ዘይት (በክፍለ ጊዜ)", descriptionEn: "Consumable oil tracked per treatment in inventory.", descriptionAm: "በእያንዳንዱ ሕክምና በእንቃንቱ የሚከታተል የሚጠቀም ዘይት።", category: ServiceCategory.CONSUMABLE, durationMinutes: 0, defaultCommissionPct: 0, sortOrder: 14 },
+    // Retired placeholder from early demo — kept inactive for historical work-log integrity
+    { slug: "herbal-tea-ritual-30", nameEn: "Herbal Tea Ritual (30 min)", nameAm: "የእፅዋት ሻይ ሥነ ሥርዓት (30 ደቂቃ)", descriptionEn: "Guided herbal tea ritual.", descriptionAm: "የእፅዋት ሻይ መስተንግዶ።", category: ServiceCategory.HOLISTIC, durationMinutes: 30, defaultCommissionPct: 25, sortOrder: 99, isActive: false },
   ];
 
   const services: Record<string, { id: string; category: ServiceCategory; durationMinutes: number }> = {};
   for (const s of serviceDefs) {
+    const isActive = s.isActive ?? true;
     const rec = await prisma.service.upsert({
       where: { slug: s.slug },
       update: {
         nameEn: s.nameEn, nameAm: s.nameAm, descriptionEn: s.descriptionEn,
         descriptionAm: s.descriptionAm, category: s.category,
         durationMinutes: s.durationMinutes, defaultCommissionPct: s.defaultCommissionPct,
-        sortOrder: s.sortOrder,
+        sortOrder: s.sortOrder, isActive,
       },
-      create: s,
+      create: { ...s, isActive },
     });
     services[s.slug] = { id: rec.id, category: rec.category, durationMinutes: rec.durationMinutes };
   }
@@ -80,22 +113,40 @@ async function main() {
     branchId: string; slug: string; priceEtb: number; commissionPct: number;
     isApprovedAddOn?: boolean; isAvailable?: boolean;
   }> = [
-    // Bole FULL_SPA: full menu
+    // Full Spa: complete physical therapy, massage and mind-body menu + approved add-ons
+    { branchId: bole.id, slug: "physiotherapy-60", priceEtb: 2500, commissionPct: 30 },
+    { branchId: bole.id, slug: "sports-therapy-60", priceEtb: 2800, commissionPct: 30 },
+    { branchId: bole.id, slug: "cupping-therapy-45", priceEtb: 1800, commissionPct: 30 },
+    { branchId: bole.id, slug: "hot-stone-therapy-75", priceEtb: 3800, commissionPct: 30 },
     { branchId: bole.id, slug: "swedish-massage-60", priceEtb: 2500, commissionPct: 30 },
     { branchId: bole.id, slug: "deep-tissue-massage-60", priceEtb: 3000, commissionPct: 35 },
-    { branchId: bole.id, slug: "hot-stone-therapy-75", priceEtb: 3800, commissionPct: 30 },
+    { branchId: bole.id, slug: "traditional-massage-60", priceEtb: 2200, commissionPct: 30 },
+    { branchId: bole.id, slug: "yoga-session-60", priceEtb: 1500, commissionPct: 25 },
     { branchId: bole.id, slug: "foot-reflexology-45", priceEtb: 1800, commissionPct: 35 },
     { branchId: bole.id, slug: "full-body-reflexology-60", priceEtb: 2400, commissionPct: 35 },
+    { branchId: bole.id, slug: "eft-emotional-freedom-45", priceEtb: 1800, commissionPct: 25 },
     { branchId: bole.id, slug: "aromatherapy-addon-15", priceEtb: 700, commissionPct: 25, isApprovedAddOn: true },
     { branchId: bole.id, slug: "ashara-balm-50ml", priceEtb: 900, commissionPct: 0 },
     { branchId: bole.id, slug: "massage-oil-consumable", priceEtb: 0, commissionPct: 0, isAvailable: false },
-    { branchId: bole.id, slug: "herbal-tea-ritual-30", priceEtb: 1200, commissionPct: 25 },
-    // Kazanchis REFLEXOLOGY_ONLY: strictly reflexology + one approved branch add-on
+    // Reflexology Studio: strictly reflexology + approved branch add-ons
     { branchId: kazanchis.id, slug: "foot-reflexology-45", priceEtb: 1600, commissionPct: 35 },
     { branchId: kazanchis.id, slug: "full-body-reflexology-60", priceEtb: 2200, commissionPct: 35 },
     { branchId: kazanchis.id, slug: "aromatherapy-addon-15", priceEtb: 600, commissionPct: 25, isApprovedAddOn: true },
     { branchId: kazanchis.id, slug: "ashara-balm-50ml", priceEtb: 900, commissionPct: 0, isApprovedAddOn: true },
   ];
+
+  // Hide any legacy branch offerings that are no longer on the menu (preserving historical bookings)
+  const desiredPairs = new Set(branchServiceDefs.map((bs) => `${bs.branchId}:${services[bs.slug].id}`));
+  const existingBranchServices = await prisma.branchService.findMany({
+    where: { branchId: { in: [bole.id, kazanchis.id] } },
+    select: { id: true, branchId: true, serviceId: true },
+  });
+  const staleBsIds = existingBranchServices
+    .filter((row) => !desiredPairs.has(`${row.branchId}:${row.serviceId}`))
+    .map((row) => row.id);
+  if (staleBsIds.length > 0) {
+    await prisma.branchService.updateMany({ where: { id: { in: staleBsIds } }, data: { isAvailable: false } });
+  }
 
   for (const bs of branchServiceDefs) {
     await prisma.branchService.upsert({
@@ -119,10 +170,10 @@ async function main() {
 
   const userDefs = [
     { email: "manager@ashara.et", fullNameEn: "Selam Tesfaye", fullNameAm: "ሰላም ተስፋዬ", role: Role.MANAGER, branchId: null },
-    { email: "accountant.bole@ashara.et", fullNameEn: "Hirut Bekele", fullNameAm: "ህሩት በቀለ", role: Role.ACCOUNTANT, branchId: bole.id },
-    { email: "accountant.piazza@ashara.et", fullNameEn: "Dawit Mekonnen", fullNameAm: "ዳዊት መኮንን", role: Role.ACCOUNTANT, branchId: kazanchis.id },
-    { email: "reception.bole@ashara.et", fullNameEn: "Maya Alemu", fullNameAm: "ማያ አለሙ", role: Role.RECEPTIONIST, branchId: bole.id },
-    { email: "reception.piazza@ashara.et", fullNameEn: "Nadia Hassen", fullNameAm: "ናዲያ ሐሰን", role: Role.RECEPTIONIST, branchId: kazanchis.id },
+    { email: "accountant.spa@ashara.et", fullNameEn: "Hirut Bekele", fullNameAm: "ህሩት በቀለ", role: Role.ACCOUNTANT, branchId: bole.id },
+    { email: "accountant.studio@ashara.et", fullNameEn: "Dawit Mekonnen", fullNameAm: "ዳዊት መኮንን", role: Role.ACCOUNTANT, branchId: kazanchis.id },
+    { email: "reception.spa@ashara.et", fullNameEn: "Maya Alemu", fullNameAm: "ማያ አለሙ", role: Role.RECEPTIONIST, branchId: bole.id },
+    { email: "reception.studio@ashara.et", fullNameEn: "Nadia Hassen", fullNameAm: "ናዲያ ሐሰን", role: Role.RECEPTIONIST, branchId: kazanchis.id },
     { email: "therapist.amina@ashara.et", fullNameEn: "Amina Mohammed", fullNameAm: "አሚና ሞሐመድ", role: Role.THERAPIST, branchId: bole.id },
     { email: "therapist.hana@ashara.et", fullNameEn: "Hana Girma", fullNameAm: "ሃና ግርማ", role: Role.THERAPIST, branchId: bole.id },
     { email: "therapist.selam@ashara.et", fullNameEn: "Selamawit Tadesse", fullNameAm: "ሰላማዊት ታደሰ", role: Role.THERAPIST, branchId: kazanchis.id },
@@ -140,8 +191,8 @@ async function main() {
   }
 
   const manager = users["manager@ashara.et"];
-  const accBole = users["accountant.bole@ashara.et"];
-  const recBole = users["reception.bole@ashara.et"];
+  const accBole = users["accountant.spa@ashara.et"];
+  const recBole = users["reception.spa@ashara.et"];
   const amina = users["therapist.amina@ashara.et"];
   const hana = users["therapist.hana@ashara.et"];
   const selamT = users["therapist.selam@ashara.et"];
@@ -156,7 +207,7 @@ async function main() {
   const bookingDefs = [
     { reference: "ASH-SEED-1001", branchId: bole.id, serviceId: services["swedish-massage-60"].id, therapistId: amina.id, createdByUserId: recBole.id, guestName: "Liya Tsegaye", guestPhone: "+251 911 111 111", startAt: eatSlotToUtc(futureYmd, "10:00"), endAt: eatSlotToUtc(futureYmd, "11:00"), status: BookingStatus.CONFIRMED, source: "ONLINE" },
     { reference: "ASH-SEED-1002", branchId: bole.id, serviceId: services["deep-tissue-massage-60"].id, therapistId: hana.id, createdByUserId: recBole.id, guestName: "Yonas Kebede", guestPhone: "+251 911 222 222", startAt: eatSlotToUtc(futureYmd, "13:00"), endAt: eatSlotToUtc(futureYmd, "14:00"), status: BookingStatus.PENDING_PAYMENT, source: "ONLINE" },
-    { reference: "ASH-SEED-1003", branchId: kazanchis.id, serviceId: services["foot-reflexology-45"].id, therapistId: selamT.id, createdByUserId: users["reception.piazza@ashara.et"].id, guestName: "Ruth Girma", guestPhone: "+251 911 333 333", startAt: eatSlotToUtc(futureYmd, "11:00"), endAt: eatSlotToUtc(futureYmd, "11:45"), status: BookingStatus.CONFIRMED, source: "ONLINE" },
+    { reference: "ASH-SEED-1003", branchId: kazanchis.id, serviceId: services["foot-reflexology-45"].id, therapistId: selamT.id, createdByUserId: users["reception.studio@ashara.et"].id, guestName: "Ruth Girma", guestPhone: "+251 911 333 333", startAt: eatSlotToUtc(futureYmd, "11:00"), endAt: eatSlotToUtc(futureYmd, "11:45"), status: BookingStatus.CONFIRMED, source: "ONLINE" },
     { reference: "ASH-SEED-1004", branchId: bole.id, serviceId: services["swedish-massage-60"].id, therapistId: amina.id, createdByUserId: recBole.id, guestName: "Daniel Alemu", guestPhone: "+251 911 444 444", startAt: eatSlotToUtc(pastYmd, "10:00"), endAt: eatSlotToUtc(pastYmd, "11:00"), status: BookingStatus.COMPLETED, source: "WALK_IN" },
   ];
 

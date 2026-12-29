@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Noto_Sans_Ethiopic, DM_Sans } from "next/font/google";
+import { Cormorant_Garamond, Noto_Sans_Ethiopic, Roboto } from "next/font/google";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -8,10 +8,10 @@ const display = Cormorant_Garamond({
   weight: ["400", "500", "600", "700"],
 });
 
-const body = DM_Sans({
+const body = Roboto({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "700"],
 });
 
 const ethiopic = Noto_Sans_Ethiopic({
@@ -22,14 +22,14 @@ const ethiopic = Noto_Sans_Ethiopic({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"),
-  title: "Ashara Wellness | Addis Ababa",
-  description:
-    "Ashara Wellness — premium massage, reflexology, and holistic therapies in Addis Ababa. Book online at our Bole or Kazanchis branch.",
+  title: "Ashara Wellness — Restore and Rejuvenate Your Body, Mind and Soul",
+  description: "Restore and Rejuvenate Your Body, Mind and Soul. Visit our spa: an oasis of calm on Cape Verde St, Addis Ababa. Spa, Massage, Reflexology, Physical Therapies, Yoga and Mind-body Practices.",
+  keywords: ["Spa", "Massage", "Reflexology", "Physical Therapies", "Yoga", "Mind-body Practices", "Ashara Wellness", "Addis Ababa"],
   icons: { icon: "/Ashara.svg" },
   openGraph: {
-    title: "Ashara Wellness | Addis Ababa",
+    title: "Ashara Wellness — Restore and Rejuvenate Your Body, Mind and Soul",
     description:
-      "Premium massage, reflexology, and holistic therapies in Addis Ababa. Book online at our Bole or Kazanchis branch.",
+      "Visit our spa: an oasis of calm in the city. Book physical therapies, massage treatments and mind-body practices on Cape Verde St, Addis Ababa.",
     images: [{ url: "/Ashara.jpg", width: 1344, height: 756, alt: "Ashara Wellness" }],
     type: "website",
   },

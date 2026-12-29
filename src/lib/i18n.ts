@@ -7,8 +7,12 @@ type Dict = Record<string, { en: string; am: string }>;
 
 export const dict: Dict = {
   brand: { en: "Ashara Wellness", am: "አሻራ ዌልነስ" },
-  tagline: { en: "Restore balance. Renew energy.", am: "ሚዛንን ይመለሱ። ኃይልን ያድሱ።" },
+  tagline: { en: "Restore and Rejuvenate Your Body, Mind and Soul", am: "ሰውነትዎን፣ አእምሮዎንና መንፈስዎን ያድሱና ይመልሱ" },
+  scheduleAppointment: { en: "Schedule an Appointment", am: "ቀጠሮ ያስያዙ" },
   bookNow: { en: "Book an appointment", am: "ቀጠሮ ይያዙ" },
+  about: { en: "About Us", am: "ስለ እኛ" },
+  contact: { en: "Contact Us", am: "ያግኙን" },
+  gallery: { en: "Gallery", am: "ጋለሪ" },
   services: { en: "Services", am: "አገልግሎቶች" },
   branches: { en: "Branches", am: "ቅርንጫፎች" },
   branch: { en: "Branch", am: "ቅርንጫፍ" },
@@ -47,4 +51,20 @@ export function t(key: keyof typeof dict, locale: Locale): string {
 
 export function getLocale(value?: string | null): Locale {
   return value === "am" ? "am" : "en";
+}
+
+const serviceCategoryLabels: Record<string, { en: string; am: string }> = {
+  PHYSICAL_THERAPY: { en: "Physical Therapies", am: "የፊዚካል ሕክምናዎች" },
+  MASSAGE: { en: "Massage Treatments", am: "የማሳጅ ሕክምናዎች" },
+  MIND_BODY: { en: "Mind-Body Practices", am: "የአእምሮና ሰውነት ልምምዶች" },
+  REFLEXOLOGY: { en: "Reflexology", am: "ሪፍሌክሶሎጂ" },
+  HOLISTIC: { en: "Holistic Therapies", am: "የተፈጥሮ ሕክምናዎች" },
+  ADDON: { en: "Add-Ons", am: "ተጨማሪ አገልግሎቶች" },
+  RETAIL: { en: "Retail", am: "ችርቻሮ" },
+  CONSUMABLE: { en: "Consumables", am: "የሚጠቀሙ ዕቃዎች" },
+  GENERAL: { en: "General", am: "አጠቃላይ" },
+};
+
+export function categoryLabel(category: string, locale: Locale): string {
+  return serviceCategoryLabels[category]?.[locale] ?? category.replace(/_/g, " ");
 }

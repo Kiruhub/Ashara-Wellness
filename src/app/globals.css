@@ -1,30 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f8f6f2;
-  --paper-warm: #f2ede6;
-  --ink: #141414;
-  --ink-muted: #5a5a58;
-  --line: #d9d3c9;
-  --line-dark: #2a2a28;
-  --gold: #b68a4a;
-  --gold-soft: #d8c39a;
-  --moss: #2f5a45;
+  /* Palette from https://asharawellness.com/ */
+  --emerald: #095d40; /* --color-lvc9f2m7: hero, About, buttons, footer bar */
+  --olive: #275016; /* --color-luxxrsry: headings, nav, subheadings */
+  --gold: #b69865; /* --color-lr12nkjq: kickers, borders, accents */
+  --gold-soft: #e7dbc4;
+  --cream: #f2efe8; /* --color-lqclcux9: warm cream */
+  --off-white: #fcfcfb; /* --color-lq5ikxmx: section background */
+  --blush: #fff8f2; /* --color-lqeb6zay */
+  --brown: #42251d; /* --color-lr13h6ur: brown accent band */
+  --brown-dark: #311c16; /* --color-lr12mthl */
+  --leaf-border: #9ae6b4; /* --green: 2px button border on source site */
+
+  --paper: var(--off-white);
+  --paper-warm: var(--cream);
+  --ink: #161a14;
+  --ink-muted: #666666; /* --color-lq5inavj */
+  --line: #e3ded2;
+  --line-dark: rgba(255, 255, 255, 0.2);
+  --moss: #095d40;
   --danger: #a23a2a;
   --danger-soft: #f7e9e7;
-  --success: #2f6a4f;
-  /* Brand mark palette (Ashara logo) */
-  --brand-olive: #6e7a3f;
-  --brand-leaf: #7ba03e;
+  --success: #095d40;
+
+  /* Brand mark accent tokens (aligned with site palette) */
+  --brand-olive: #275016;
+  --brand-leaf: #095d40;
 }
 
 @theme inline {
   --color-paper: var(--paper);
+  --color-cream: var(--cream);
   --color-ink: var(--ink);
   --color-muted: var(--ink-muted);
   --color-line: var(--line);
   --color-gold: var(--gold);
   --color-moss: var(--moss);
+  --color-emerald-brand: var(--emerald);
+  --color-olive: var(--olive);
   --font-sans: var(--font-body);
   --font-serif: var(--font-display);
 }
@@ -41,43 +55,48 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body), var(--font-ethiopic), sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
-.font-display {
+h1, h2, h3, .font-display {
   font-family: var(--font-display), var(--font-ethiopic), Georgia, serif;
 }
 
-.font-ethiopic {
+.font-ethiopic,
+.ethiopic {
   font-family: var(--font-ethiopic), var(--font-body), sans-serif;
 }
 
 .ethiopic {
-  font-family: var(--font-ethiopic), var(--font-body), sans-serif;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 .editorial-rule {
   border-top: 1px solid var(--line);
 }
 
+/* Buttons styled after asharawellness.com:
+   Cormorant Garamond, bold 700, #095D40 background, white text, 2px light-green border */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: var(--ink);
-  color: #f8f6f2;
-  padding: 0.875rem 1.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  background: var(--emerald);
+  color: #ffffff;
+  font-family: var(--font-display), var(--font-ethiopic), Georgia, serif;
+  padding: 0.9rem 1.45rem;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-weight: 700;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: background-color 180ms ease, transform 180ms ease;
-  border: 1px solid var(--ink);
+  text-transform: none;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  border: 2px solid var(--leaf-border);
 }
 .btn-primary:hover {
-  background: #2a2a28;
+  background: var(--olive);
+  border-color: var(--gold);
 }
 .btn-primary:disabled {
   opacity: 0.6;
@@ -90,23 +109,25 @@ body {
   justify-content: center;
   gap: 0.5rem;
   background: transparent;
-  color: var(--ink);
-  padding: 0.875rem 1.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  color: var(--olive);
+  font-family: var(--font-display), var(--font-ethiopic), Georgia, serif;
+  padding: 0.9rem 1.45rem;
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  font-weight: 700;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transition: background-color 180ms ease, color 180ms ease;
-  border: 1px solid var(--ink);
+  text-transform: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  border: 2px solid var(--emerald);
 }
 .btn-outline:hover {
-  background: var(--ink);
-  color: #f8f6f2;
+  background: var(--emerald);
+  color: #ffffff;
 }
 
 .input {
   width: 100%;
-  background: #fffdfa;
+  background: #ffffff;
   border: 1px solid var(--line);
   padding: 0.8rem 0.9rem;
   font-size: 0.95rem;
@@ -115,8 +136,8 @@ body {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .input:focus {
-  border-color: #8a7a5a;
-  box-shadow: 0 0 0 3px rgba(182, 138, 74, 0.08);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(182, 152, 101, 0.16);
 }
 .input::placeholder {
   color: #8a8884;
@@ -128,17 +149,17 @@ body {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #3d3d3a;
+  color: var(--olive);
   margin-bottom: 0.45rem;
 }
 
 .card {
-  background: #fffdfa;
+  background: #ffffff;
   border: 1px solid var(--line);
 }
 
 .stat-card {
-  background: #fffdfa;
+  background: #ffffff;
   border: 1px solid var(--line);
   padding: 1.25rem 1.25rem 1.1rem;
 }
@@ -146,7 +167,7 @@ body {
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  background: #fffdfa;
+  background: #ffffff;
 }
 table.data-table {
   width: 100%;
@@ -160,9 +181,9 @@ table.data-table th {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #4a4a46;
+  color: var(--olive);
   border-bottom: 1px solid var(--line);
-  background: #fbf9f5;
+  background: var(--cream);
   white-space: nowrap;
 }
 table.data-table td {
@@ -184,18 +205,18 @@ table.data-table tr:last-child td {
   text-transform: uppercase;
   border: 1px solid transparent;
 }
-.pill-gold { background: #f6f0e3; color: #7a5a28; border-color: #eadfca; }
-.pill-green { background: #eff4e5; color: #4c5e26; border-color: #d5e0bd; }
+.pill-gold { background: #f7f2e9; color: #7d6237; border-color: #e7dbc4; }
+.pill-green { background: #eaf4ef; color: #095d40; border-color: #cbe5d8; }
 .pill-red { background: #fbefed; color: #8d3328; border-color: #f0d8d4; }
 .pill-gray { background: #f3f1ed; color: #555552; border-color: #e3dfd8; }
 .pill-blue { background: #eff3f8; color: #3e5675; border-color: #dbe5f0; }
 
 .section-kicker {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #6a5a3a;
+  color: var(--gold);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -206,6 +227,16 @@ table.data-table tr:last-child td {
   height: 1px;
   background: var(--gold);
   flex-shrink: 0;
+}
+.section-kicker strong {
+  color: var(--olive);
+  font-weight: 700;
+}
+.section-kicker-light {
+  color: var(--gold);
+}
+.section-kicker-light strong {
+  color: #ffffff;
 }
 
 .notice-error {
@@ -218,7 +249,7 @@ table.data-table tr:last-child td {
 .notice-success {
   background: #eef6f1;
   border: 1px solid #d5e7dc;
-  color: #24513b;
+  color: #095d40;
   padding: 0.9rem 1rem;
   font-size: 0.9rem;
 }
