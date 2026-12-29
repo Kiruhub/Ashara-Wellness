@@ -84,7 +84,7 @@ export default async function BookPage({
     }));
 
   const initialBranchId =
-    branches.find((b) => b.id === sp.branch)?.id ?? branches[0]?.id ?? "";
+    branches.find((b) => b.id === sp.branch || b.code === sp.branch)?.id ?? branches[0]?.id ?? "";
   const initialServiceId =
     branchServices.find((bs) => bs.serviceId === sp.service && bs.branchId === initialBranchId)?.serviceId ?? "";
   const todayEAT = utcToEatSlots(new Date(Date.now() + 3 * 3600_000)).ymd;

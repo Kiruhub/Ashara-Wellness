@@ -253,3 +253,64 @@ table.data-table tr:last-child td {
   padding: 0.9rem 1rem;
   font-size: 0.9rem;
 }
+
+/* Branch-driven 3D hero */
+@keyframes hero3dFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes hero3dFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.hero3d-copy-enter {
+  animation: hero3dFadeUp 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero3d-panel-enter {
+  animation: hero3dFadeIn 460ms ease-out both;
+}
+
+.hero3d-poster-img {
+  object-position: 62% 40%;
+}
+
+.hero3d-html-label {
+  white-space: nowrap;
+  padding: 6px 12px;
+  background: rgba(6, 41, 30, 0.92);
+  color: #f6e7c8;
+  border: 1px solid #b69865;
+  border-radius: 2px;
+  font-family: var(--font-body), var(--font-ethiopic), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero3d-copy-enter,
+  .hero3d-panel-enter,
+  .hero3d-poster-img {
+    animation: none !important;
+    transition: none !important;
+  }
+}

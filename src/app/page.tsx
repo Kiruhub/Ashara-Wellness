@@ -1,19 +1,18 @@
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getLocale, t, type Locale } from "@/lib/i18n";
-import { formatETB, formatHourRange } from "@/lib/format";
+import { getLocale, t } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { DbNotice } from "@/components/db-notice";
 import { safeDbRead } from "@/lib/db-fallback";
-import { formatEthiopianDate } from "@/lib/ethiopian";
 import { BRAND_CONTACT } from "@/lib/brand";
+import { homepageServiceVisible, resolveBranchCode, type BranchCode } from "@/lib/branches";
+import { BranchSelectionProvider } from "@/components/branch-context";
+import { BranchAwareBookLink } from "@/components/branch-aware-link";
+import BranchHero3D from "@/components/hero3d/BranchHero3D";
+import { BranchServicesSection, type CatalogServiceInput } from "@/components/branch-services-section";
+import { BranchCards } from "@/components/branch-cards";
 
 export const dynamic = "force-dynamic";
-
-function nameOf(locale: Locale, en: string | null, am: string | null) {
-  return locale === "am" ? am : en;
-}
 
 const galleryPhotos = [
   { src: "/site/gallery-1.jpg", width: 1080, height: 708 },
@@ -25,9 +24,9 @@ const galleryPhotos = [
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ lang?: string }>;
+  searchParams: Promise<{ lang?: string; branch?: string }>;
 }) {
-  const { lang } = await searchParams;
+  const { lang, branch: branchParam } = await searchParams;
   const locale = getLocale(lang);
 
   const [branchResult, serviceResult, branchServiceResult] = await Promise.all([
@@ -43,12 +42,11 @@ export default async function Home({
           where: {
             isActive: true,
             durationMinutes: { gt: 0 },
-            category: { in: ["PHYSICAL_THERAPY", "MASSAGE", "MIND_BODY", "REFLEXOLOGY"] },
           },
           include: {
             branchServices: {
               where: { isAvailable: true, branch: { isActive: true } },
-              select: { priceEtb: true, branchId: true },
+              include: { branch: { select: { id: true, code: true } } },
             },
           },
           orderBy: { sortOrder: "asc" },
@@ -59,256 +57,86 @@ export default async function Home({
       "home.branchServices",
       () =>
         prisma.branchService.findMany({
-          where: { isAvailable: true, service: { isActive: true, durationMinutes: { gt: 0 } }, branch: { isActive: true } },
-          select: { branchId: true },
+          where: {
+            isAvailable: true,
+            service: { isActive: true, durationMinutes: { gt: 0 } },
+            branch: { isActive: true },
+          },
+          select: {
+            branchId: true,
+            isApprovedAddOn: true,
+            service: { select: { category: true, durationMinutes: true } },
+          },
         }),
       [],
     ),
   ]);
 
   const branches = branchResult.data;
-  const menuServices = serviceResult.data.filter((s) => s.branchServices.length > 0);
-  const allBranchServices = branchServiceResult.data;
   const dbReady = branchResult.ok && serviceResult.ok && branchServiceResult.ok;
 
-  const groups: Array<{
-    key: string;
-    titleEn: string;
-    titleAm: string;
-    subtitleEn: string;
-    subtitleAm: string;
-    filter: (category: string) => boolean;
-  }> = [
-    {
-      key: "physical",
-      titleEn: "Physical Therapies",
-      titleAm: "የፊዚካል ሕክምናዎች",
-      subtitleEn: "Physiotherapy, Sports Therapy, Cupping Therapy",
-      subtitleAm: "ፊዚዮቴራፒ፣ የስፖርት ሕክምና፣ የኩፒንግ ሕክምና",
-      filter: (c) => c === "PHYSICAL_THERAPY",
-    },
-    {
-      key: "massage",
-      titleEn: "Massage Treatments",
-      titleAm: "የማሳጅ ሕክምናዎች",
-      subtitleEn: "Hot stone therapy, Swedish Massage, Deep Tissue Massage, Traditional Massage Techniques",
-      subtitleAm: "የሙቅ ድንጋይ ሕክምና፣ ስዊድን ማሳጅ፣ ዲፕ ቲሹ ማሳጅ፣ የባህል የማሳጅ ዘዴዎች",
-      filter: (c) => c === "MASSAGE",
-    },
-    {
-      key: "mindbody",
-      titleEn: "Mind-Body Practices",
-      titleAm: "የአእምሮና ሰውነት ልምምዶች",
-      subtitleEn: "Yoga, Reflexology and EFT — Emotional Freedom Techniques",
-      subtitleAm: "ዮጋ፣ ሪፍሌክሶሎጂ እና ኢሞሽናል ፍሪደም ቴክኒክስ (EFT)",
-      filter: (c) => c === "MIND_BODY" || c === "REFLEXOLOGY",
-    },
-  ];
+  const matchedBranch = branches.find((b) => b.id === branchParam || b.code === branchParam);
+  const initialBranch: BranchCode = matchedBranch
+    ? matchedBranch.code === "REFLEXOLOGY_ONLY"
+      ? "REFLEXOLOGY_ONLY"
+      : "FULL_SPA"
+    : resolveBranchCode(branchParam);
 
-  const renderPrice = (prices: number[]) => {
-    if (prices.length === 0) return "—";
-    const min = Math.min(...prices);
-    const max = Math.max(...prices);
-    const label = formatETB(min);
-    return max > min ? `${locale === "am" ? "ከ " : "From "}${label}` : label;
+  const branchIds: Partial<Record<BranchCode, string>> = {};
+  for (const b of branches) {
+    branchIds[b.code] = b.id;
+  }
+
+  const catalogServices: CatalogServiceInput[] = serviceResult.data.map((s) => ({
+    id: s.id,
+    slug: s.slug,
+    nameEn: s.nameEn,
+    nameAm: s.nameAm,
+    descriptionEn: s.descriptionEn,
+    descriptionAm: s.descriptionAm,
+    category: s.category,
+    durationMinutes: s.durationMinutes,
+    branchServices: s.branchServices.map((bs) => ({
+      branchId: bs.branchId,
+      branchCode: bs.branch.code,
+      priceEtb: Number(bs.priceEtb),
+      isApprovedAddOn: bs.isApprovedAddOn,
+    })),
+  }));
+
+  const counts: Partial<Record<BranchCode, number>> = {
+    FULL_SPA: 0,
+    REFLEXOLOGY_ONLY: 0,
   };
+  for (const bs of branchServiceResult.data) {
+    const b = branches.find((item) => item.id === bs.branchId);
+    if (!b) continue;
+    const code: BranchCode = b.code === "REFLEXOLOGY_ONLY" ? "REFLEXOLOGY_ONLY" : "FULL_SPA";
+    if (
+      homepageServiceVisible(code, {
+        category: bs.service.category,
+        durationMinutes: bs.service.durationMinutes,
+        isApprovedAddOn: bs.isApprovedAddOn,
+      })
+    ) {
+      counts[code] = (counts[code] ?? 0) + 1;
+    }
+  }
 
   return (
+    <BranchSelectionProvider initialBranch={initialBranch} initialLocale={locale} branchIds={branchIds}>
     <div className="min-h-screen bg-[#fcfcfb] flex flex-col">
       <SiteHeader locale={locale} />
       {!dbReady && <DbNotice locale={locale} />}
       <main className="flex-1">
-        {/* Hero — deep emerald #095D40 from asharawellness.com */}
-        <section className="bg-[#095d40] text-white">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:px-10 lg:py-24">
-            <div>
-              <p className="text-[0.75rem] font-bold uppercase tracking-[0.24em] text-[#b69865]">
-                Cape Verde St · {locale === "am" ? "አዲስ አበባ፣ ኢትዮጵያ" : "Addis Ababa, Ethiopia"}
-              </p>
-              <h1 className="font-display mt-6 text-4xl leading-[1.08] font-semibold sm:text-6xl">
-                {locale === "am"
-                  ? "የስፓችን ይጎብኙ፦ በከተማው ውስጥ የሰላም ማዕከል"
-                  : "Visit Our Spa: An Oasis of Calm in the City"}
-                <span className="mt-3 block italic text-[#e7dbc4] text-3xl sm:text-5xl">
-                  {t("tagline", locale)}
-                </span>
-              </h1>
-              <p className="ethiopic mt-8 max-w-2xl text-base leading-8 text-[#eef5f0]">
-                {locale === "am"
-                  ? "የስፓ ሕክምናዎቻችን ከባህላዊ አገልግሎቶች በላይ ሆነው ሙሉ ሰውነትዎን — ሰውነት፣ አእምሮና መንፈስ — በሙሉ ያድሳሉና ይመልሳሉ። እንደ ሪይኪ፣ የድምፅ ሕክምናና ማሰላሰል (ሜዲቴሽን) ያሉ አጠቃላይ የአእምሮና ሰውነት አገልግሎቶቻችን ከውስጥዎ ሰላምን እንዲያገኙና ሚዛንን እንዲያፈሱ ያግዛሉ።"
-                  : "Our spa treatments go beyond traditional services to completely restore and positively rejuvenate your whole self - body, mind and soul. Our holistic offerings such as Reiki, sound healing and meditation allow you to reconnect with your inner peace and spark overall balance."}
-              </p>
-              <div className="mt-10 flex flex-wrap gap-4">
-                <Link href={`/book?lang=${locale}`} className="btn-primary">
-                  {t("scheduleAppointment", locale)}
-                </Link>
-                <Link
-                  href={`/?lang=${locale}#services`}
-                  className="btn-outline !text-white !border-[#b69865] hover:!bg-[#b69865] hover:!text-[#095d40] hover:!border-[#b69865]"
-                >
-                  {t("services", locale)}
-                </Link>
-              </div>
-            </div>
+        {/* Branch-driven 3D hero — Full Spa massage body ↔ Reflexology foot */}
+        <BranchHero3D initialBranch={initialBranch} initialLocale={locale} />
 
-            <div className="relative">
-              <div className="overflow-hidden border-2 border-[#b69865] bg-[#275016]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/site/gallery-2.jpg"
-                  alt="Ashara Wellness spa treatment"
-                  width={1200}
-                  height={800}
-                  className="h-full max-h-[420px] w-full object-cover"
-                />
-              </div>
-              <div className="mt-5 border border-[#d9cdb8] bg-[#f2efe8] p-6 text-[var(--ink)] sm:p-7">
-                <div className="flex items-start justify-between gap-6">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/Ashara.png"
-                    alt="Ashara Wellness logo"
-                    width={1344}
-                    height={756}
-                    className="h-14 w-auto object-contain"
-                  />
-                  <div className="text-right">
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-[#b69865]">
-                      {locale === "am" ? "የኢትዮጵያ ቀን" : "Ethiopian date"}
-                    </p>
-                    <p className="font-display mt-1 text-xl text-[#275016]">
-                      {formatEthiopianDate(new Date(), locale)}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-5 grid gap-4 border-t border-[#ded6c6] pt-4 text-sm sm:grid-cols-2">
-                  <div>
-                    <p className="label !mb-1">{locale === "am" ? "የእገዛ ሰዓታት" : "Assistance Hours"}</p>
-                    <p className="text-[#275016]">{locale === "am" ? BRAND_CONTACT.hoursAm : BRAND_CONTACT.hoursEn}</p>
-                  </div>
-                  <div>
-                    <p className="label !mb-1">{locale === "am" ? "ይደውሉልን" : "Call Us"}</p>
-                    <a href={`tel:${BRAND_CONTACT.phoneTel}`} className="font-semibold text-[#095d40] hover:text-[#b69865]">
-                      {BRAND_CONTACT.phoneDisplay}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Services — off-white #FCFCFB, three real categories from asharawellness.com */}
-        <section id="services" className="border-b border-[var(--line)] bg-[#fcfcfb]">
-          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
-            <p className="section-kicker">{t("services", locale)}</p>
-            <h2 className="font-display mt-4 text-4xl tracking-tight text-[#275016] sm:text-5xl">
-              {locale === "am" ? "የሰውነትዎን ኃይል እስከ ፍጻሜ ያውጡ!" : "Get the best you can out of your body!"}
-            </h2>
-
-            <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8">
-              {groups.map((group) => {
-                const items = menuServices.filter((s) => group.filter(s.category));
-                return (
-                  <div key={group.key} className="flex flex-col border-t-4 border-[#095d40] bg-[#f2efe8] p-6 sm:p-7">
-                    <h3 className="font-display text-3xl font-semibold text-[#275016]">
-                      {locale === "am" ? group.titleAm : group.titleEn}
-                    </h3>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] leading-5 text-[#8a6d3b]">
-                      {locale === "am" ? group.subtitleAm : group.subtitleEn}
-                    </p>
-
-                    <div className="mt-6 space-y-4">
-                      {items.map((s) => {
-                        const prices = s.branchServices.map((bs) => Number(bs.priceEtb));
-                        return (
-                          <Link
-                            key={s.id}
-                            href={`/services/${s.slug}?lang=${locale}`}
-                            className="group block border border-[#e3dccb] bg-white p-5 transition-colors hover:border-[#b69865]"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <h4 className="font-display text-2xl leading-tight font-semibold text-[#275016] group-hover:text-[#095d40]">
-                                {nameOf(locale, s.nameEn, s.nameAm)}
-                              </h4>
-                              <span className="mt-1 shrink-0 text-xs font-bold text-[#b69865]">→</span>
-                            </div>
-                            <p className="mt-2 text-sm leading-6 text-[var(--ink-muted)] line-clamp-3">
-                              {nameOf(locale, s.descriptionEn, s.descriptionAm)}
-                            </p>
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#efeae0] pt-3 text-xs">
-                              <span className="text-[var(--ink-muted)]">
-                                {s.durationMinutes} {t("minutes", locale)}
-                              </span>
-                              <span className="font-semibold text-[#095d40]">{renderPrice(prices)}</span>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                      {items.length === 0 && (
-                        <p className="text-sm text-[var(--ink-muted)]">
-                          {locale === "am" ? "አገልግሎቶች በቅርቡ ይጨመራሉ።" : "Our menu is being updated."}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* Branch-filtered services */}
+        <BranchServicesSection locale={locale} services={catalogServices} branchIds={branchIds} />
 
         {/* Branches — cream #F2EFE8 */}
-        <section id="branches" className="border-b border-[var(--line)] bg-[#f2efe8]">
-          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10">
-            <p className="section-kicker">{t("branches", locale)}</p>
-            <h2 className="font-display mt-5 text-4xl tracking-tight text-[#275016] sm:text-5xl">
-              {locale === "am" ? "የሚፈልጉትን የእንክብካቤ ዓይነት ይምረጡ" : "Two ways to experience Ashara."}
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--ink-muted)]">
-              {locale === "am"
-                ? "የሙሉ ስፓ ቅርንጫፍ ሙሉውን የሕክምና ሜኑ ያቀርባል፤ የሪፍሌክሶሎጂ ስቱዲዮ ደግሞ ለሪፍሌክሶሎጂና ለጸደቁ ተጨማሪ አገልግሎቶች ብቻ የተዘጋጀ ነው። ሁለቱም በኬፕ ቨርዴ ጎዳና፣ አዲስ አበባ ይገኛሉ።"
-                : "Our Full Spa offers the complete menu of physical therapies, massage treatments and mind-body practices, while our Reflexology Studio is dedicated strictly to reflexology and approved add-ons."}
-            </p>
-            <div className="mt-10 grid gap-8 md:grid-cols-2">
-              {branches.map((b) => {
-                const count = allBranchServices.filter((bs) => bs.branchId === b.id).length;
-                return (
-                  <div key={b.id} className="card flex flex-col justify-between p-8 lg:p-10">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className={`pill ${b.code === "FULL_SPA" ? "pill-gold" : "pill-green"}`}>
-                          {b.code === "FULL_SPA" ? t("fullSpa", locale) : t("reflexologyOnly", locale)}
-                        </span>
-                        <span className="text-xs font-medium text-[#275016]">
-                          {locale === "am" ? BRAND_CONTACT.hoursAm : BRAND_CONTACT.hoursEn}
-                        </span>
-                      </div>
-                      <h3 className="font-display mt-6 text-3xl text-[#275016]">
-                        {nameOf(locale, b.nameEn, b.nameAm)}
-                      </h3>
-                      <p className="mt-3 text-sm leading-7 text-[var(--ink-muted)]">
-                        {nameOf(locale, b.addressEn, b.addressAm)}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-[#095d40]">{b.phone}</p>
-                      <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                        {formatHourRange(b.openHour, b.closeHour)}
-                      </p>
-                    </div>
-                    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-5">
-                      <span className="text-xs uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                        {count} {locale === "am" ? "ሊያዙ የሚችሉ አገልግሎቶች" : "bookable services"}
-                      </span>
-                      <Link href={`/book?lang=${locale}&branch=${b.id}`} className="btn-primary !py-2.5 !px-4 !text-[0.95rem]">
-                        {t("bookNow", locale)}
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <BranchCards locale={locale} branches={branches} counts={counts} />
 
         {/* About Us — deep emerald #095D40 like asharawellness.com section-rodl4gjntE */}
         <section id="about" className="bg-[#095d40] text-white">
@@ -333,9 +161,9 @@ export default async function Home({
                   ? "የእኛ ስፓ ከዕለት ተዕለት ጭንቀት የሚያስወግድና የሙሉ ሰውነትዎን ደህንነት የሚመልስ የሰላም ማዕከል ነው። እንግዶች ጊዜ ለማሰላሰልና ጤናቸውን በተፈጥሮ ሕክምናዎች በኩል ለማንከባከብ እንጥራለን። ይህ ፍቃድ የተጀመረው የግል ጭንቀትና ድካም ተሞክሮአችንን በመሻገር ነው፤ በተፈጥሮ የስፓ ሕክምናዎች የሰውነትን ኃይልና የልብን ሰላም የሚመልሱ ጠቀሜታ አስተውለናል። በዚህ ዓላማ ሌሎች ሰዎች ሊያሰልሱ፣ ራስን ለማረፍና የውስጣቸውን ብርሃን እንደገና ለማግኘት የሚሆን ማዕከል ለመፍጠር ተነስተናል።"
                   : "Our spa provides a tranquil escape from stress while restoring wellbeing to your entire self. We strive to help guests slow down and nurture their health through natural therapies. Our passion stemmed from struggling with anxiety and exhaustion until discovering the rejuvenating and mood-lifting results of holistic spa treatments. We emerge with a renewed sense of purpose - to create an oasis for others to relax, decompress and rediscover their inner light."}
               </p>
-              <Link href={`/book?lang=${locale}`} className="btn-primary mt-10 !border-[#b69865] hover:!border-[#9ae6b4]">
+              <BranchAwareBookLink locale={locale} className="btn-primary mt-10 !border-[#b69865] hover:!border-[#9ae6b4]">
                 {t("scheduleAppointment", locale)}
-              </Link>
+              </BranchAwareBookLink>
             </div>
           </div>
         </section>
@@ -364,9 +192,9 @@ export default async function Home({
                   {locale === "am" ? "የማዕከላችን ጋለሪ" : "Gallery"}
                 </h2>
               </div>
-              <Link href={`/book?lang=${locale}`} className="btn-outline !py-2.5 !px-5 !text-[1rem]">
+              <BranchAwareBookLink locale={locale} className="btn-outline !py-2.5 !px-5 !text-[1rem]">
                 {t("scheduleAppointment", locale)}
-              </Link>
+              </BranchAwareBookLink>
             </div>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {galleryPhotos.map((photo, idx) => (
@@ -499,9 +327,9 @@ export default async function Home({
                 </div>
 
                 <div className="bg-[#f2efe8] p-6 text-center">
-                  <Link href={`/book?lang=${locale}`} className="btn-primary w-full sm:w-auto">
+                  <BranchAwareBookLink locale={locale} className="btn-primary w-full sm:w-auto">
                     {t("scheduleAppointment", locale)}
-                  </Link>
+                  </BranchAwareBookLink>
                 </div>
               </div>
             </div>
@@ -510,5 +338,6 @@ export default async function Home({
       </main>
       <SiteFooter locale={locale} />
     </div>
+    </BranchSelectionProvider>
   );
 }

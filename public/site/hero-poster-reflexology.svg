@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Ashara Reflexology Studio editorial illustration">
+  <defs>
+    <radialGradient id="bg" cx="62%" cy="40%" r="62%">
+      <stop offset="0%" stop-color="#175f45"/>
+      <stop offset="60%" stop-color="#0a3727"/>
+      <stop offset="100%" stop-color="#06291e"/>
+    </radialGradient>
+    <linearGradient id="sole" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3e3c8"/>
+      <stop offset="50%" stop-color="#d9c4a7"/>
+      <stop offset="100%" stop-color="#a88960"/>
+    </linearGradient>
+    <filter id="zglow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <circle cx="980" cy="420" r="290" fill="none" stroke="#b69865" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="980" cy="420" r="380" fill="none" stroke="#b69865" stroke-opacity="0.09" stroke-width="1"/>
+  <ellipse cx="995" cy="690" rx="200" ry="28" fill="#031b13" opacity="0.55" filter="url(#soft)"/>
+
+  <g transform="rotate(-18 990 420)">
+    <!-- Foot sole silhouette -->
+    <path d="M935 215 C945 195 1040 195 1052 220 C1065 255 1062 300 1065 340 C1070 390 1090 425 1082 470 C1074 520 1045 575 995 585 C945 595 912 560 905 510 C900 465 912 425 918 385 C924 340 920 255 935 215 Z" fill="url(#sole)"/>
+    <!-- Toes -->
+    <ellipse cx="936" cy="186" rx="22" ry="28" fill="url(#sole)"/>
+    <ellipse cx="976" cy="178" rx="17" ry="23" fill="url(#sole)"/>
+    <ellipse cx="1008" cy="180" rx="15" ry="20" fill="url(#sole)"/>
+    <ellipse cx="1036" cy="187" rx="13" ry="18" fill="url(#sole)"/>
+    <ellipse cx="1060" cy="198" rx="11" ry="15" fill="url(#sole)"/>
+
+    <!-- Reflexology zone patches -->
+    <g fill="#b69865" fill-opacity="0.45" stroke="#f6dfb4" stroke-width="2" filter="url(#zglow)">
+      <ellipse cx="936" cy="186" rx="16" ry="16"/>
+      <ellipse cx="965" cy="252" rx="55" ry="24"/>
+      <ellipse cx="975" cy="365" rx="38" ry="58"/>
+      <ellipse cx="965" cy="530" rx="46" ry="40"/>
+    </g>
+    <g fill="#fff1d4" filter="url(#zglow)">
+      <circle cx="936" cy="186" r="5"/>
+      <circle cx="965" cy="252" r="5"/>
+      <circle cx="975" cy="365" r="5"/>
+      <circle cx="965" cy="530" r="5"/>
+    </g>
+  </g>
+
+  <!-- Orbit callout lines -->
+  <g stroke="#b69865" stroke-opacity="0.55" stroke-width="1.2" fill="none">
+    <path d="M880 205 L795 165 L735 165"/>
+    <path d="M918 265 L815 300 L735 300"/>
+    <path d="M985 375 L1105 330 L1190 330"/>
+    <path d="M935 565 L1050 615 L1135 615"/>
+  </g>
+  <g fill="#e7dbc4" opacity="0.45">
+    <circle cx="740" cy="210" r="2"/>
+    <circle cx="1240" cy="240" r="2.2"/>
+    <circle cx="1215" cy="490" r="1.8"/>
+    <circle cx="790" cy="470" r="1.8"/>
+    <circle cx="1110" cy="120" r="1.6"/>
+  </g>
+</svg>
