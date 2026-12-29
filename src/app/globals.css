@@ -13,6 +13,9 @@
   --danger: #a23a2a;
   --danger-soft: #f7e9e7;
   --success: #2f6a4f;
+  /* Brand mark palette (Ashara logo) */
+  --brand-olive: #6e7a3f;
+  --brand-leaf: #7ba03e;
 }
 
 @theme inline {
@@ -182,7 +185,7 @@ table.data-table tr:last-child td {
   border: 1px solid transparent;
 }
 .pill-gold { background: #f6f0e3; color: #7a5a28; border-color: #eadfca; }
-.pill-green { background: #edf5f0; color: #2f5a45; border-color: #d5e6dc; }
+.pill-green { background: #eff4e5; color: #4c5e26; border-color: #d5e0bd; }
 .pill-red { background: #fbefed; color: #8d3328; border-color: #f0d8d4; }
 .pill-gray { background: #f3f1ed; color: #555552; border-color: #e3dfd8; }
 .pill-blue { background: #eff3f8; color: #3e5675; border-color: #dbe5f0; }

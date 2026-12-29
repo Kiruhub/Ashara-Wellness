@@ -21,9 +21,18 @@ const ethiopic = Noto_Sans_Ethiopic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"),
   title: "Ashara Wellness | Addis Ababa",
   description:
     "Ashara Wellness — premium massage, reflexology, and holistic therapies in Addis Ababa. Book online at our Bole or Kazanchis branch.",
+  icons: { icon: "/Ashara.svg" },
+  openGraph: {
+    title: "Ashara Wellness | Addis Ababa",
+    description:
+      "Premium massage, reflexology, and holistic therapies in Addis Ababa. Book online at our Bole or Kazanchis branch.",
+    images: [{ url: "/Ashara.jpg", width: 1344, height: 756, alt: "Ashara Wellness" }],
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

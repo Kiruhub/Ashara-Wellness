@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 
 export function SiteFooter() {
   return (
     <footer className="border-t border-[var(--line)] bg-[#f3eee7]">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 lg:grid-cols-4 lg:px-10">
         <div className="lg:col-span-2">
-          <p className="font-display text-3xl tracking-[0.06em] text-[var(--ink)]">ASHARA WELLNESS</p>
+          <BrandLogo className="h-16 w-auto" alt="Ashara Wellness" />
+          <p className="mt-4 font-display text-xl tracking-[0.08em] text-[var(--ink)]">ASHARA WELLNESS</p>
           <p className="mt-4 max-w-md text-sm leading-7 text-[var(--ink-muted)]">
             A calm, professional wellness destination in Addis Ababa. Massage, reflexology, and holistic therapies
             delivered with care across our Bole and Kazanchis branches.

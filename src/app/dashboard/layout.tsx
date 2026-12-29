@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { logoutAction } from "./actions";
@@ -43,9 +44,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <div className="border-b border-[var(--line)] bg-[#fffdfa]">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex flex-col leading-none">
-              <span className="font-display text-xl font-semibold tracking-[0.08em] text-[var(--ink)]">ASHARA</span>
-              <span className="mt-1 text-[0.58rem] font-semibold tracking-[0.24em] text-[var(--ink-muted)] uppercase">Operations</span>
+            <Link href="/dashboard" className="flex items-center gap-3" aria-label="Ashara Wellness — Operations">
+              <BrandLogo className="h-9 w-auto" />
+              <span className="hidden text-[0.58rem] font-semibold tracking-[0.24em] text-[var(--ink-muted)] uppercase lg:inline">
+                Operations
+              </span>
             </Link>
             <span className="hidden h-6 w-px bg-[var(--line)] md:block" />
             <nav className="hidden flex-wrap items-center gap-x-5 gap-y-2 md:flex">

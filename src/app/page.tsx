@@ -82,6 +82,16 @@ export default async function Home({
             </div>
             <div className="bg-[#f3eee7] px-6 py-14 sm:px-10 lg:px-12 lg:py-20 flex flex-col justify-between">
               <div>
+                <div className="mb-8 border-b border-[var(--line)] pb-8">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/Ashara.png"
+                    alt="Ashara Wellness"
+                    width={1344}
+                    height={756}
+                    className="h-24 w-auto object-contain sm:h-28"
+                  />
+                </div>
                 <p className="section-kicker">
                   {locale === "am" ? "የኢትዮጵያ ዘመን አቆጣጠር" : "Ethiopian calendar"}
                 </p>

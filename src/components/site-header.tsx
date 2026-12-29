@@ -1,17 +1,13 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/brand-logo";
 import { getLocale, t } from "@/lib/i18n";
 
 export function SiteHeader({ locale }: { locale: "en" | "am" }) {
   return (
     <header className="border-b border-[var(--line)] bg-[var(--paper)]/95 backdrop-blur-sm sticky top-0 z-40">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-5 lg:px-10">
-        <Link href={`/?lang=${locale}`} className="flex flex-col leading-none">
-          <span className="font-display text-2xl font-semibold tracking-[0.08em] text-[var(--ink)]">
-            ASHARA
-          </span>
-          <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.28em] text-[var(--ink-muted)] uppercase">
-            Wellness · Addis Ababa
-          </span>
+        <Link href={`/?lang=${locale}`} className="flex items-center" aria-label="Ashara Wellness — Home">
+          <BrandLogo className="h-11 w-auto sm:h-14" />
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           <Link href={`/?lang=${locale}#services`} className="text-[0.72rem] font-semibold tracking-[0.16em] uppercase text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors">

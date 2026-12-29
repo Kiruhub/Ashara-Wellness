@@ -72,7 +72,8 @@ export interface StorageAdapter {
 }
 
 class LocalStorageAdapter implements StorageAdapter {
-  private root = path.resolve(process.cwd(), process.env.LOCAL_UPLOAD_DIR || ".uploads");
+  // turbopackIgnore keeps dynamic filesystem access from tracing the entire project (including /public)
+  private root = path.resolve(/* turbopackIgnore: true */ process.cwd(), process.env.LOCAL_UPLOAD_DIR || ".uploads");
 
   private resolveKey(key: string): string {
     assertSafeKey(key);

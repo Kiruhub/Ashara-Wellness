@@ -1,4 +1,5 @@
 import { LoginForm } from "./login-form";
+import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
 
 export default function LoginPage() {
@@ -6,9 +7,8 @@ export default function LoginPage() {
     <div className="min-h-screen bg-[var(--paper)] flex flex-col">
       <div className="border-b border-[var(--line)] px-6 py-5 lg:px-10">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <Link href="/" className="flex flex-col leading-none">
-            <span className="font-display text-2xl font-semibold tracking-[0.08em] text-[var(--ink)]">ASHARA</span>
-            <span className="mt-1 text-[0.62rem] font-semibold tracking-[0.28em] text-[var(--ink-muted)] uppercase">Wellness</span>
+          <Link href="/" className="flex items-center" aria-label="Ashara Wellness — Public site">
+            <BrandLogo className="h-11 w-auto" />
           </Link>
           <Link href="/" className="text-xs font-semibold tracking-[0.14em] uppercase text-[var(--ink-muted)] hover:text-[var(--ink)]">← Public site</Link>
         </div>
