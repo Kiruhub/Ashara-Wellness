@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isDatabaseConfigured } from "@/lib/db-fallback";
 import { prisma } from "@/lib/prisma";
+import { isAuthSecretConfigured } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function GET() {
     {
       ok: database,
       database,
-      authSecret: Boolean(process.env.AUTH_SECRET && process.env.AUTH_SECRET.length >= 24),
+      authSecret: isAuthSecretConfigured(),
       storage: process.env.R2_BUCKET_NAME ? "r2" : "local",
     },
     { status: database ? 200 : 503 },

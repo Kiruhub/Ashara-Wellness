@@ -9,7 +9,7 @@ export function LoginForm() {
     <form action={formAction} className="space-y-5">
       <div>
         <label className="label" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" className="input" required placeholder="you@ashara.com" autoComplete="username" />
+        <input id="email" name="email" type="email" className="input" required placeholder="manager@ashara.et" autoComplete="username" />
       </div>
       <div>
         <label className="label" htmlFor="password">Password</label>

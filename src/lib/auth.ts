@@ -13,10 +13,26 @@ import {
 
 export const SESSION_COOKIE = "ashara_session";
 
+export function getAuthSecretValue(): string | null {
+  for (const name of ["AUTH_SECRET", "JWT_SECRET", "SESSION_SECRET", "NEXTAUTH_SECRET"] as const) {
+    const raw = process.env[name];
+    if (typeof raw === "string" && raw.trim().length >= 24) return raw.trim();
+  }
+  return null;
+}
+
+export function isAuthSecretConfigured(): boolean {
+  return getAuthSecretValue() !== null;
+}
+
 function secretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 24) {
-    throw new Error("AUTH_SECRET must be set to a string of at least 24 characters");
+  const secret = getAuthSecretValue();
+  if (!secret) {
+    throw new HttpError(
+      503,
+      "Sign-in is not configured on this server yet: AUTH_SECRET (at least 24 characters) is missing from environment variables.",
+      "AUTH_SECRET_MISSING",
+    );
   }
   return new TextEncoder().encode(secret);
 }

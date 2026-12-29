@@ -4,9 +4,13 @@ import { jwtVerify } from "jose";
 const COOKIE = "ashara_session";
 
 function getSecret() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) return null;
-  return new TextEncoder().encode(secret);
+  for (const name of ["AUTH_SECRET", "JWT_SECRET", "SESSION_SECRET", "NEXTAUTH_SECRET"]) {
+    const raw = process.env[name];
+    if (typeof raw === "string" && raw.trim().length >= 24) {
+      return new TextEncoder().encode(raw.trim());
+    }
+  }
+  return null;
 }
 
 async function hasValidSession(req: NextRequest): Promise<boolean> {

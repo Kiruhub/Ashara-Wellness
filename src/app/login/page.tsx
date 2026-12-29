@@ -1,8 +1,12 @@
 import { LoginForm } from "./login-form";
 import { BrandLogo } from "@/components/brand-logo";
 import Link from "next/link";
+import { isAuthSecretConfigured } from "@/lib/auth";
+
+export const dynamic = "force-dynamic";
 
 export default function LoginPage() {
+  const authReady = isAuthSecretConfigured();
   return (
     <div className="min-h-screen bg-[var(--paper)] flex flex-col">
       <div className="border-b border-[var(--line)] px-6 py-5 lg:px-10">
@@ -40,6 +44,17 @@ export default function LoginPage() {
               <p className="section-kicker">Authentication</p>
               <h2 className="font-display mt-5 text-4xl text-[var(--ink)]">Staff sign in</h2>
               <p className="mt-3 text-sm leading-7 text-[var(--ink-muted)]">Use your Ashara staff account. Access is role-based and branch-scoped.</p>
+              {!authReady && (
+                <div className="notice-error mt-6 text-xs leading-6">
+                  <p className="font-bold uppercase tracking-[0.08em]">Sign-in server key missing</p>
+                  <p className="mt-1">
+                    <code className="font-semibold">AUTH_SECRET</code> is not set on this deployment. In Vercel open
+                    {" "}<strong>Project → Settings → Environment Variables</strong>, add <code className="font-semibold">AUTH_SECRET</code>{" "}
+                    (at least 24 characters) for the <strong>Production</strong> environment, then go to{" "}
+                    <strong>Deployments</strong> and click <strong>Redeploy</strong> on the latest deployment.
+                  </p>
+                </div>
+              )}
               <div className="mt-8">
                 <LoginForm />
               </div>
