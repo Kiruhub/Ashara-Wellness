@@ -31,12 +31,21 @@ export default function BranchHero3D({
 }) {
   const ctx = useBranchSelection();
   const [localBranch, setLocalBranch] = useState<BranchCode>(initialBranch);
+  const [localLocale, setLocalLocale] = useState<Locale>(initialLocale);
   const branch = ctx ? ctx.branch : localBranch;
-  const locale = ctx ? ctx.locale : initialLocale;
+  const locale = ctx ? ctx.locale : localLocale;
+  const [modelLoading, setModelLoading] = useState(false);
   const setBranch = useCallback(
     (next: BranchCode) => {
       if (ctx) ctx.setBranch(next);
       else setLocalBranch(next);
+    },
+    [ctx],
+  );
+  const setLocale = useCallback(
+    (next: Locale) => {
+      if (ctx) ctx.setLocale(next);
+      else setLocalLocale(next);
     },
     [ctx],
   );
@@ -210,14 +219,16 @@ export default function BranchHero3D({
     <section
       ref={sectionRef}
       aria-label={localized(meta.name, locale)}
-      className={`hero3d-section relative bg-[#095d40] text-white ${use3D ? "h-[340vh]" : "h-auto"}`}
+      className={`hero3d-section relative bg-[var(--hero-bg,#0b261c)] text-white ${use3D ? "h-[340vh]" : "h-auto"}`}
     >
       <div
         ref={stageRef}
-        className={`${use3D ? "sticky top-[var(--hero-sticky-top,88px)] h-[calc(100svh-var(--hero-sticky-top,88px))] min-h-[540px]" : "relative min-h-[600px] h-auto"} overflow-hidden bg-[#0b3b2b]`}
+        className={`${use3D ? "sticky top-[var(--hero-sticky-top,88px)] h-[calc(100svh-var(--hero-sticky-top,88px))] min-h-[540px]" : "relative min-h-[600px] h-auto"} overflow-hidden bg-[var(--hero-bg,#0b261c)]`}
       >
         {/* Subtle radial brand atmosphere shared by 3D and poster so switches never shift layout */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_35%,rgba(182,152,101,0.22),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_36%,rgba(212,175,55,0.16),transparent_56%)]" />
+        {/* Feathered left-side vignette lets the 3D scene breathe behind the headline */}
+        <div className="hero3d-vignette pointer-events-none absolute inset-0" />
 
         {/* 3D Canvas layer (or editorial poster) */}
         <div className="absolute inset-0 transition-opacity duration-700" data-hero-mode={use3D ? "3d" : "poster"}>
@@ -235,6 +246,7 @@ export default function BranchHero3D({
                 locale={locale}
                 progressRef={progressRef}
                 beatIndex={beatIndex}
+                onLoadingChange={setModelLoading}
               />
             </WebGLErrorBoundary>
           ) : (
@@ -243,39 +255,77 @@ export default function BranchHero3D({
         </div>
 
         {/* Narrative overlay — pointer-events-none shell, interactive cards opt back in */}
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-3 overflow-y-auto p-4 sm:p-8 lg:p-10">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between gap-3 overflow-y-auto px-4 pt-3 pb-5 sm:px-8 sm:pt-5 sm:pb-8 lg:px-10 lg:pt-6 lg:pb-10">
           <div className="mx-auto w-full max-w-7xl">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div
-                role="group"
-                aria-label={t("selectBranch", locale)}
-                className="pointer-events-auto inline-flex items-center border border-white/25 bg-[#06291e]/75 p-1 backdrop-blur-md"
-              >
-                {(["FULL_SPA", "REFLEXOLOGY_ONLY"] as const).map((code) => {
-                  const active = branch === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      data-hero-branch={code}
-                      aria-pressed={active}
-                      onClick={() => setBranch(code)}
-                      className={`px-3 py-1.5 text-[0.66rem] font-bold uppercase tracking-[0.14em] transition-colors duration-300 sm:px-4 ${
-                        active ? "bg-[#f2efe8] text-[#095d40]" : "text-white/75 hover:text-white"
-                      }`}
-                    >
-                      {localized(BRANCH_META[code].short, locale)}
-                    </button>
-                  );
-                })}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <div
+                  role="group"
+                  aria-label={t("selectBranch", locale)}
+                  className="pointer-events-auto inline-flex items-center border border-white/10 bg-white/[0.03] p-0.5 backdrop-blur-md"
+                >
+                  {(["FULL_SPA", "REFLEXOLOGY_ONLY"] as const).map((code) => {
+                    const active = branch === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        data-hero-branch={code}
+                        aria-pressed={active}
+                        onClick={() => setBranch(code)}
+                        className={`px-3 py-1.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] transition-colors duration-300 sm:px-4 ${
+                          active ? "bg-[#f2efe8] text-[#095d40]" : "text-white/70 hover:text-white"
+                        }`}
+                      >
+                        {localized(BRANCH_META[code].short, locale)}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* EN / አማ hero switch — synced with navbar & URL */}
+                <div
+                  role="group"
+                  aria-label="Language"
+                  className="pointer-events-auto inline-flex items-center border border-white/10 bg-white/[0.03] backdrop-blur-md"
+                >
+                  {(["en", "am"] as const).map((code, idx) => {
+                    const active = locale === code;
+                    return (
+                      <button
+                        key={code}
+                        type="button"
+                        data-hero-locale={code}
+                        aria-pressed={active}
+                        onClick={() => setLocale(code)}
+                        className={`${idx === 1 ? "border-l border-white/10" : ""} ethiopic px-2.5 py-1.5 text-[0.64rem] font-bold tracking-[0.12em] transition-colors ${
+                          active ? "text-[#f5dfb3]" : "text-white/55 hover:text-white"
+                        }`}
+                      >
+                        {code === "en" ? "EN" : "አማ"}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {use3D && modelLoading && (
+                  <span
+                    data-model-loading="true"
+                    className="ethiopic pointer-events-none inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[0.6rem] uppercase tracking-[0.14em] text-[#e7dbc4]"
+                  >
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#d4af37]" />
+                    {locale === "am" ? "3D በመጫን ላይ" : "Loading 3D"}
+                  </span>
+                )}
               </div>
+
               {use3D && (
                 <button
                   type="button"
                   onClick={() => setOptInOnly(true)}
-                  className="pointer-events-auto border border-white/20 bg-[#06291e]/60 px-3 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white/70 backdrop-blur hover:text-white"
+                  className="pointer-events-auto px-2 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/50 transition-colors hover:text-[#f5dfb3]"
                 >
-                  {locale === "am" ? "ስቲል ትወና ሁን →" : "Static view"}
+                  {locale === "am" ? "ስቲል ትወና →" : "Static view →"}
                 </button>
               )}
             </div>
@@ -283,8 +333,8 @@ export default function BranchHero3D({
 
           <div className="mx-auto w-full max-w-7xl">
             <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <div className="pointer-events-auto max-w-2xl rounded-sm border border-white/10 bg-[#06291e]/82 p-5 backdrop-blur-md transition-all duration-500 sm:p-7">
-                <p key={`${branch}-eyebrow`} className="hero3d-copy-enter text-[0.68rem] font-bold uppercase tracking-[0.24em] text-[#b69865]">
+              <div className="pointer-events-auto max-w-xl [text-shadow:0_2px_20px_rgba(4,24,17,0.55)]">
+                <p key={`${branch}-eyebrow`} className="hero3d-copy-enter text-[0.66rem] font-bold uppercase tracking-[0.24em] text-[#d4af37]">
                   Cape Verde St · {localized(meta.eyebrow, locale)}
                 </p>
                 <h1
@@ -293,10 +343,10 @@ export default function BranchHero3D({
                 >
                   {localized(meta.title, locale)}
                 </h1>
-                <p key={`${branch}-tag`} className="hero3d-copy-enter font-display ethiopic mt-2 text-lg italic text-[#e7dbc4] sm:text-2xl">
+                <p key={`${branch}-tag`} className="hero3d-copy-enter font-display ethiopic mt-2 text-lg italic text-[#f0e1c4] sm:text-2xl">
                   {localized(meta.tagline, locale)}
                 </p>
-                <p key={`${branch}-beat`} className="hero3d-copy-enter ethiopic mt-3 hidden max-w-xl text-xs leading-6 text-[#d8ebe0] sm:block sm:text-sm">
+                <p key={`${branch}-beat`} className="hero3d-copy-enter ethiopic mt-3 hidden max-w-md text-xs leading-6 text-[#d8ebe0] sm:block sm:text-sm">
                   {use3D
                     ? localized(beats[beatIndex]?.note ?? meta.description, locale)
                     : localized(meta.description, locale)}
@@ -336,14 +386,14 @@ export default function BranchHero3D({
                 </div>
               </div>
 
-              {/* Zone inspection + scroll beats */}
-              <div className="pointer-events-auto space-y-3">
-                <div className="rounded-sm border border-white/15 bg-[#06291e]/80 p-4 backdrop-blur-md">
-                  <div className="flex items-center justify-between gap-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#b69865]">
+              {/* Zone inspection + scroll beats — lightweight hairline glass */}
+              <div className="pointer-events-auto space-y-2.5">
+                <div className="rounded-sm border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[#d4af37]">
                     <span>{branch === "FULL_SPA" ? (locale === "am" ? "የሕክምና ክልሎች" : "Massage focus zones") : (locale === "am" ? "የሪፍሌክስ ክልሎች" : "Reflexology zones")}</span>
-                    <span>{use3D ? (locale === "am" ? "ጠቅ ይምረጡ" : "Hover or tap") : (locale === "am" ? "ክሊክ ያድርጉ" : "Tap to inspect")}</span>
+                    <span className="text-white/45">{use3D ? (locale === "am" ? "ጠቅ ይምረጡ" : "Hover or tap") : (locale === "am" ? "ክሊክ ያድርጉ" : "Tap to inspect")}</span>
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5" role="list">
+                  <div className="mt-2.5 flex flex-wrap gap-1.5" role="list">
                     {zones.map((zone) => {
                       const selected = (activeZoneId ?? hoveredZoneId) === zone.id;
                       return (
@@ -357,10 +407,10 @@ export default function BranchHero3D({
                           onFocus={() => setHoveredZoneId(zone.id)}
                           onBlur={() => setHoveredZoneId(null)}
                           onClick={() => setActiveZoneId((prev) => (prev === zone.id ? null : zone.id))}
-                          className={`border px-2.5 py-1 text-xs transition-colors duration-200 ${
+                          className={`ethiopic border px-2 py-1 text-[0.68rem] transition-colors duration-200 ${
                             selected
-                              ? "border-[#e7dbc4] bg-[#b69865] text-[#095d40] font-semibold"
-                              : "border-white/20 bg-white/5 text-white/85 hover:border-[#b69865]"
+                              ? "border-[#d4af37]/70 bg-[#d4af37]/15 font-semibold text-[#f5dfb3]"
+                              : "border-white/10 bg-white/[0.03] text-white/75 hover:border-[#d4af37]/50 hover:text-white"
                           }`}
                         >
                           {localized(zone.label, locale)}
@@ -371,14 +421,14 @@ export default function BranchHero3D({
 
                   {inspectedZone && (
                     <div
-                      className="mt-3 border-t border-white/15 pt-3"
+                      className="mt-2.5 border-t border-white/10 pt-2.5"
                       data-zone-note={inspectedZone.id}
                       aria-live="polite"
                     >
-                      <p className="text-xs font-bold text-[#e7dbc4]">
+                      <p className="ethiopic text-[0.7rem] font-bold text-[#f5dfb3]">
                         {localized(inspectedZone.label, locale)}
                       </p>
-                      <p className="ethiopic mt-1 text-xs leading-5 text-white/85">
+                      <p className="ethiopic mt-1 text-[0.68rem] leading-4 text-white/75">
                         {localized(inspectedZone.benefit, locale)}
                       </p>
                     </div>
@@ -386,8 +436,8 @@ export default function BranchHero3D({
                 </div>
 
                 {use3D && (
-                  <div className="rounded-sm border border-white/15 bg-[#06291e]/80 p-4 backdrop-blur-md" data-hero-beats>
-                    <p className="mb-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-white/60">
+                  <div className="rounded-sm border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md" data-hero-beats>
+                    <p className="ethiopic mb-2 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-white/50">
                       {locale === "am" ? "ለማንቀጥ ይንሸራተቱ" : "Scroll to explore"}
                     </p>
                     <div className="grid grid-cols-4 gap-1.5">
@@ -402,9 +452,9 @@ export default function BranchHero3D({
                           className="group text-left"
                         >
                           <span
-                            className={`block h-1 w-full transition-colors duration-300 ${beatIndex === i ? "bg-[#b69865]" : "bg-white/20 group-hover:bg-white/45"}`}
+                            className={`block h-px w-full transition-colors duration-300 ${beatIndex === i ? "bg-[#d4af37]" : "bg-white/20 group-hover:bg-white/45"}`}
                           />
-                          <span className={`mt-1.5 block text-[0.6rem] leading-4 ${beatIndex === i ? "text-[#e7dbc4]" : "text-white/60"}`}>
+                          <span className={`ethiopic mt-1.5 block text-[0.58rem] leading-3.5 ${beatIndex === i ? "text-[#f5dfb3]" : "text-white/55"}`}>
                             {localized(beat.label, locale)}
                           </span>
                         </button>
@@ -416,6 +466,20 @@ export default function BranchHero3D({
             </div>
           </div>
         </div>
+
+        {/* CC BY 4.0 attribution for the adapted MolForge human body / foot GLB */}
+        {use3D && (
+          <p className="pointer-events-auto absolute right-4 bottom-2 z-10 text-[0.55rem] tracking-[0.06em] text-white/35 sm:right-8 sm:bottom-3 lg:right-10">
+            <a
+              href="https://molforge.github.io/human-body/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-white/75"
+            >
+              3D anatomy: MolForge · CC BY 4.0
+            </a>
+          </p>
+        )}
       </div>
     </section>
   );

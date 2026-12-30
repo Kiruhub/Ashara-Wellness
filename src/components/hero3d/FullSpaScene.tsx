@@ -2,15 +2,17 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Html, Lightformer, Sparkles } from "@react-three/drei";
+import { ContactShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { GltfAssetSlot } from "./GltfAssetSlot";
+import { ZoneMarkers } from "./ZoneMarkers";
 import type { SceneProps } from "./hero3d-types";
-import { FULL_SPA_ZONES, localized } from "@/lib/branches";
+import { FULL_SPA_ZONES } from "@/lib/branches";
+import { CLAY_BODY, applyClayMaterial, createClayGrainTexture, createClayMaterial } from "./scene-config";
 
 type Section = { z: number; rx: number; ry: number; cy: number };
 
-function createLoftGeometry(sections: Section[], radial = 40, spineGroove = true): THREE.BufferGeometry {
+function createLoftGeometry(sections: Section[], radial = 48, anatomy = true): THREE.BufferGeometry {
   const rings = sections.length;
   const positions: number[] = [];
   const indices: number[] = [];
@@ -21,18 +23,25 @@ function createLoftGeometry(sections: Section[], radial = 40, spineGroove = true
       const a = (j / radial) * Math.PI * 2;
       const ca = Math.cos(a);
       const sa = Math.sin(a);
-      // Slightly squared-off superellipse gives a sculpted, organic body silhouette.
-      const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.88);
+      const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.9);
       const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.92);
       const x = s.rx * sx;
       let y = s.cy + s.ry * sy;
 
-      if (spineGroove && sa > 0.15) {
-        const groove = Math.exp(-Math.pow(x / 0.095, 2)) * Math.pow(sa, 1.4) * 0.055;
+      if (anatomy && sa > 0.1) {
+        // Lumbar-to-thoracic spinal groove.
+        const groove = Math.exp(-Math.pow(x / 0.075, 2)) * Math.pow(sa, 1.5) * 0.045;
         y -= groove;
-        // Subtle shoulder-blade relief near the upper back.
-        const blade = Math.exp(-Math.pow((Math.abs(x) - 0.34) / 0.16, 2)) * Math.exp(-Math.pow((s.z - 0.78) / 0.35, 2));
-        y += blade * 0.045 * sa;
+        // Paired scapulae (shoulder blades) and erector spinae ridges.
+        const blade = Math.exp(-Math.pow((Math.abs(x) - 0.30) / 0.13, 2)) *
+          Math.exp(-Math.pow((s.z - 0.72) / 0.34, 2));
+        y += blade * 0.05 * sa;
+        const erector = Math.exp(-Math.pow((Math.abs(x) - 0.12) / 0.07, 2)) * 0.025 * sa;
+        y += erector;
+        // Gluteal cleft / sacral dimple below the lumbar curve.
+        const sacrum = Math.exp(-Math.pow(x / 0.09, 2)) *
+          Math.exp(-Math.pow((s.z + 0.85) / 0.28, 2));
+        y -= sacrum * 0.035 * sa;
       }
       positions.push(x, y, s.z);
     }
@@ -49,7 +58,6 @@ function createLoftGeometry(sections: Section[], radial = 40, spineGroove = true
     }
   }
 
-  // Cap both ends so the sculpture is a closed solid.
   for (const end of [0, rings - 1]) {
     const s = sections[end];
     const centerIdx = positions.length / 3;
@@ -71,19 +79,19 @@ function createLoftGeometry(sections: Section[], radial = 40, spineGroove = true
 }
 
 function createDrapedClothGeometry(): THREE.BufferGeometry {
-  const cols = 24;
-  const rows = 26;
+  const cols = 28;
+  const rows = 28;
   const positions: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i < rows; i++) {
     const v = i / (rows - 1);
-    const z = -1.15 - v * 1.45;
+    const z = -0.42 - v * 1.8;
     for (let j = 0; j < cols; j++) {
       const u = j / (cols - 1);
-      const x = (u - 0.5) * (1.05 + v * 0.2);
-      const fold = Math.sin(u * Math.PI * 5 + v * 1.2) * 0.022 * (0.35 + v);
-      const drape = Math.max(0, 0.42 - v * 0.62);
-      const y = 0.1 + drape * Math.cos((u - 0.5) * Math.PI) * 0.55 + fold;
+      const x = (u - 0.5) * (0.92 + v * 0.22);
+      const fold = Math.sin(u * Math.PI * 6 + v * 1.4) * 0.018 * (0.4 + v);
+      const drape = Math.max(0, 0.44 - v * 0.62);
+      const y = 0.16 + drape * Math.cos((u - 0.5) * Math.PI) * 0.52 + fold;
       positions.push(x, y, z);
     }
   }
@@ -104,24 +112,26 @@ function createDrapedClothGeometry(): THREE.BufferGeometry {
 }
 
 const TORSO_SECTIONS: Section[] = [
-  { z: -1.42, rx: 0.40, ry: 0.20, cy: 0.15 },
-  { z: -1.2, rx: 0.44, ry: 0.22, cy: 0.17 },
-  { z: -0.85, rx: 0.38, ry: 0.22, cy: 0.18 },
-  { z: -0.4, rx: 0.37, ry: 0.24, cy: 0.19 },
-  { z: 0.05, rx: 0.42, ry: 0.26, cy: 0.21 },
-  { z: 0.48, rx: 0.52, ry: 0.28, cy: 0.23 },
-  { z: 0.85, rx: 0.62, ry: 0.27, cy: 0.23 },
-  { z: 1.15, rx: 0.55, ry: 0.24, cy: 0.21 },
-  { z: 1.4, rx: 0.20, ry: 0.16, cy: 0.18 },
+  { z: -1.15, rx: 0.34, ry: 0.18, cy: 0.22 },
+  { z: -0.92, rx: 0.41, ry: 0.21, cy: 0.24 },
+  { z: -0.55, rx: 0.36, ry: 0.20, cy: 0.23 },
+  { z: -0.15, rx: 0.32, ry: 0.20, cy: 0.23 },
+  { z: 0.25, rx: 0.36, ry: 0.22, cy: 0.24 },
+  { z: 0.62, rx: 0.44, ry: 0.23, cy: 0.25 },
+  { z: 0.95, rx: 0.47, ry: 0.22, cy: 0.25 },
+  { z: 1.2, rx: 0.38, ry: 0.18, cy: 0.23 },
+  { z: 1.36, rx: 0.16, ry: 0.13, cy: 0.20 },
 ];
 
+/** Anatomically informed procedural fallback used only when no GLB is present. */
 function FullSpaSculpture({
   activeZoneId,
   onZoneSelect,
   onZoneHover,
-  locale,
-}: Pick<SceneProps, "activeZoneId" | "onZoneSelect" | "onZoneHover" | "locale">) {
+}: Pick<SceneProps, "activeZoneId" | "onZoneSelect" | "onZoneHover">) {
   const torsoRef = useRef<THREE.Mesh>(null);
+  const grain = useMemo(() => createClayGrainTexture(), []);
+  const skin = useMemo(() => createClayMaterial(CLAY_BODY, grain), [grain]);
   const geometries = useMemo(
     () => ({
       torso: createLoftGeometry(TORSO_SECTIONS),
@@ -134,199 +144,180 @@ function FullSpaSculpture({
     return () => {
       geometries.torso.dispose();
       geometries.cloth.dispose();
+      skin.dispose();
+      grain.dispose();
     };
-  }, [geometries]);
+  }, [geometries, skin, grain]);
 
   useFrame(({ clock }) => {
     if (!torsoRef.current) return;
     const breath = Math.sin(clock.elapsedTime * 0.85);
-    torsoRef.current.scale.y = 1 + breath * 0.022;
-    torsoRef.current.position.y = breath * 0.012;
+    torsoRef.current.scale.y = 1 + breath * 0.018;
+    torsoRef.current.position.y = breath * 0.008;
   });
-
-  const skin = "#d7c2a4";
 
   return (
     <group>
-      {/* Massage table */}
-      <mesh position={[0, -0.18, 0]} receiveShadow>
-        <boxGeometry args={[1.7, 0.16, 4.2]} />
-        <meshStandardMaterial color="#42251d" roughness={0.62} />
-      </mesh>
-      <mesh position={[0, -0.075, 0]} receiveShadow>
-        <boxGeometry args={[1.62, 0.06, 4.1]} />
-        <meshStandardMaterial color="#f2efe8" roughness={0.96} />
-      </mesh>
-      {[
-        [-0.68, -1.72],
-        [0.68, -1.72],
-        [-0.68, 1.72],
-        [0.68, 1.72],
-      ].map(([x, z], i) => (
-        <mesh key={i} position={[x, -0.85, z]}>
-          <cylinderGeometry args={[0.055, 0.065, 1.3, 12]} />
-          <meshStandardMaterial color="#275016" roughness={0.5} metalness={0.15} />
+      <mesh ref={torsoRef} geometry={geometries.torso} material={skin} castShadow receiveShadow />
+
+      {/* Head turned into the cradle with facial profile, ear and swept hair */}
+      <group position={[0.1, 0.26, 1.56]} rotation={[0, -0.35, 0]}>
+        <mesh scale={[0.82, 0.78, 1.02]} material={skin} castShadow>
+          <sphereGeometry args={[0.23, 32, 24]} />
         </mesh>
-      ))}
+        <mesh position={[0, -0.05, 0.2]} scale={[0.5, 0.45, 0.65]} material={skin}>
+          <sphereGeometry args={[0.12, 20, 16]} />
+        </mesh>
+        <mesh position={[-0.19, 0.02, -0.02]} scale={[0.22, 0.45, 0.55]} material={skin}>
+          <sphereGeometry args={[0.12, 16, 12]} />
+        </mesh>
+        <mesh position={[0, 0.08, -0.04]} scale={[0.84, 0.66, 0.94]}>
+          <sphereGeometry args={[0.225, 28, 20]} />
+          <meshStandardMaterial color="#42251d" roughness={0.9} />
+        </mesh>
+      </group>
 
-      {/* Bolster & face cradle */}
-      <mesh position={[0, 0.06, -0.75]} rotation={[0, 0, Math.PI / 2]} castShadow>
-        <cylinderGeometry args={[0.13, 0.13, 0.95, 24]} />
-        <meshStandardMaterial color="#e7dbc4" roughness={0.92} />
+      {/* Neck, trapezius, deltoids and relaxed arms/hands */}
+      <mesh position={[0, 0.24, 1.34]} rotation={[Math.PI / 2, 0, 0]} material={skin}>
+        <cylinderGeometry args={[0.11, 0.14, 0.24, 18]} />
       </mesh>
-      <mesh position={[0, 0.02, 1.72]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.24, 0.06, 12, 32]} />
-        <meshStandardMaterial color="#e7dbc4" roughness={0.9} />
-      </mesh>
-
-      {/* Sculpted prone torso */}
-      <mesh ref={torsoRef} geometry={geometries.torso} castShadow receiveShadow>
-        <meshStandardMaterial color={skin} roughness={0.72} metalness={0.02} />
-      </mesh>
-
-      {/* Head turned gently into the cradle */}
-      <mesh position={[0.15, 0.25, 1.72]} scale={[0.85, 0.75, 1.05]} castShadow>
-        <sphereGeometry args={[0.27, 32, 24]} />
-        <meshStandardMaterial color={skin} roughness={0.72} />
-      </mesh>
-      <mesh position={[0.06, 0.36, 1.8]} scale={[0.8, 0.55, 0.95]}>
-        <sphereGeometry args={[0.25, 24, 18]} />
-        <meshStandardMaterial color="#42251d" roughness={0.85} />
-      </mesh>
-
-      {/* Deltoids + relaxed arms */}
       {[-1, 1].map((side) => (
         <group key={side}>
-          <mesh position={[side * 0.62, 0.19, 1.02]} scale={[1, 0.8, 1.15]} castShadow>
-            <sphereGeometry args={[0.22, 24, 18]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.46, 0.28, 1.05]} scale={[1, 0.55, 1.15]} material={skin} castShadow>
+            <sphereGeometry args={[0.19, 24, 18]} />
           </mesh>
-          <mesh
-            position={[side * 0.78, 0.13, 0.32]}
-            rotation={[Math.PI / 2 - 0.12, 0, side * 0.12]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.12, 1.05, 8, 18]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.56, 0.22, 0.56]} rotation={[Math.PI / 2, 0, side * 0.08]} material={skin} castShadow>
+            <capsuleGeometry args={[0.105, 0.58, 8, 18]} />
           </mesh>
-          <mesh
-            position={[side * 0.88, 0.11, -0.48]}
-            rotation={[Math.PI / 2, 0, side * 0.05]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.095, 0.95, 8, 16]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.62, 0.16, -0.02]} rotation={[Math.PI / 2, 0, side * 0.05]} material={skin} castShadow>
+            <capsuleGeometry args={[0.085, 0.55, 8, 16]} />
           </mesh>
-          <mesh position={[side * 0.9, 0.09, -1.0]} scale={[0.85, 0.5, 1.25]}>
-            <sphereGeometry args={[0.11, 16, 12]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.64, 0.12, -0.42]} scale={[0.75, 0.42, 1.35]} material={skin}>
+            <sphereGeometry args={[0.1, 16, 12]} />
           </mesh>
         </group>
       ))}
 
-      {/* Tapered legs */}
+      {/* Gluteal curve, thighs, knees, calves and relaxed feet */}
       {[-1, 1].map((side) => (
         <group key={side}>
-          <mesh
-            position={[side * 0.24, 0.14, -2.02]}
-            rotation={[Math.PI / 2, 0, side * 0.04]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.18, 1.1, 8, 18]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.19, 0.26, -1.05]} scale={[0.92, 0.72, 1.15]} material={skin} castShadow>
+            <sphereGeometry args={[0.22, 22, 16]} />
           </mesh>
-          <mesh
-            position={[side * 0.26, 0.1, -3.02]}
-            rotation={[Math.PI / 2 - 0.08, 0, 0]}
-            castShadow
-          >
-            <capsuleGeometry args={[0.12, 0.95, 8, 16]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.2, 0.22, -1.42]} rotation={[Math.PI / 2, 0, side * 0.03]} material={skin} castShadow>
+            <capsuleGeometry args={[0.145, 0.52, 8, 18]} />
           </mesh>
-          <mesh position={[side * 0.26, 0.06, -3.62]} scale={[0.85, 0.52, 1.45]}>
-            <sphereGeometry args={[0.13, 16, 12]} />
-            <meshStandardMaterial color={skin} roughness={0.72} />
+          <mesh position={[side * 0.21, 0.16, -1.78]} rotation={[Math.PI / 2, 0, 0]} material={skin} castShadow>
+            <capsuleGeometry args={[0.095, 0.48, 8, 16]} />
+          </mesh>
+          <mesh position={[side * 0.21, 0.1, -2.0]} scale={[0.8, 0.45, 1.35]} material={skin}>
+            <sphereGeometry args={[0.1, 16, 12]} />
           </mesh>
         </group>
       ))}
 
-      {/* Draped towel over the lower body */}
       <mesh geometry={geometries.cloth} castShadow receiveShadow>
-        <meshStandardMaterial color="#f2efe8" roughness={0.98} side={THREE.DoubleSide} />
+        <meshStandardMaterial color="#f2efe8" roughness={0.96} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Interactive dorsal zone callouts */}
-      {FULL_SPA_ZONES.map((zone) => {
-        const active = activeZoneId === zone.id;
-        return (
-          <group key={zone.id} position={[zone.position[0], zone.position[1] + 0.04, zone.position[2]]}>
-            <mesh
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                onZoneHover(zone.id);
-                document.body.style.cursor = "pointer";
-              }}
-              onPointerOut={() => {
-                onZoneHover(null);
-                document.body.style.cursor = "auto";
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onZoneSelect(active ? null : zone.id);
-              }}
-            >
-              <sphereGeometry args={[0.18, 16, 12]} />
-              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-            </mesh>
-            <mesh scale={[1, 0.24, 1]}>
-              <sphereGeometry args={[active ? 0.18 : 0.12, 20, 14]} />
-              <meshStandardMaterial
-                color="#b69865"
-                emissive={active ? "#f3d9a4" : "#b69865"}
-                emissiveIntensity={active ? 2.4 : 0.85}
-                transparent
-                opacity={active ? 0.95 : 0.55}
-              />
-            </mesh>
-            {active && (
-              <Html position={[0, 0.45, 0]} center distanceFactor={7} zIndexRange={[20, 0]}>
-                <div className="hero3d-html-label">{localized(zone.label, locale)}</div>
-              </Html>
-            )}
-          </group>
-        );
-      })}
+      <ZoneMarkers
+        zones={FULL_SPA_ZONES}
+        activeZoneId={activeZoneId}
+        onZoneSelect={onZoneSelect}
+        onZoneHover={onZoneHover}
+        ringRadius={0.12}
+      />
     </group>
   );
 }
 
 export function FullSpaScene(props: SceneProps) {
-  const { weightRef, useProcedural, ...sculptureProps } = props;
+  const { weightRef, useProcedural, onLoadingChange, ...sculptureProps } = props;
   const groupRef = useRef<THREE.Group>(null);
+  const polishedRef = useRef<THREE.Group>(null);
   const smooth = useRef(0);
+  const grain = useMemo(() => createClayGrainTexture(), []);
+  const clay = useMemo(() => createClayMaterial(CLAY_BODY, grain), [grain]);
 
-  useFrame((_, delta) => {
+  useEffect(() => {
+    return () => {
+      clay.dispose();
+      grain.dispose();
+    };
+  }, [clay, grain]);
+
+  useFrame(({ clock }, delta) => {
     smooth.current = THREE.MathUtils.damp(smooth.current, weightRef.current, 4.5, Math.min(delta, 0.1));
     if (groupRef.current) groupRef.current.visible = smooth.current > 0.005;
+    // Gentle breathing rise on the real GLB torso.
+    if (polishedRef.current) {
+      const breath = Math.sin(clock.elapsedTime * 0.85);
+      polishedRef.current.scale.y = 1 + breath * 0.008;
+      polishedRef.current.position.y = breath * 0.006;
+    }
   });
+
+  const fallback = <FullSpaSculpture {...sculptureProps} />;
 
   return (
     <group ref={groupRef}>
-      <ContactShadows position={[0, -0.29, -0.3]} opacity={0.35} scale={10} blur={2.6} far={3} frames={1} />
-      <Environment resolution={128}>
-        <Lightformer form="rect" intensity={2.6} color="#f8e3c0" position={[4, 5, 3]} scale={[6, 3, 1]} />
-        <Lightformer form="ring" intensity={1.4} color="#9ae6b4" position={[-4, 3, -3]} scale={4} />
-      </Environment>
-      <ambientLight intensity={0.35} color="#f2efe8" />
-      <directionalLight position={[3.5, 6, 3]} intensity={1.9} color="#fff1dc" castShadow />
-      <pointLight position={[-3.5, 2.5, -2]} intensity={1.6} color="#b69865" distance={12} />
-      <Sparkles count={40} scale={[7, 3, 8]} size={1.6} speed={0.22} color="#e7dbc4" opacity={0.3} />
+      <ContactShadows position={[0, -0.14, -0.1]} opacity={0.32} scale={9} blur={2.8} far={3} frames={1} />
+
+      {/* Massage table — warm walnut frame & cream linen */}
+      <group>
+        <mesh position={[0, -0.2, 0]} receiveShadow>
+          <boxGeometry args={[1.56, 0.14, 4.36]} />
+          <meshStandardMaterial color="#42251d" roughness={0.72} />
+        </mesh>
+        <mesh position={[0, -0.1, 0]} receiveShadow>
+          <boxGeometry args={[1.5, 0.08, 4.3]} />
+          <meshStandardMaterial color="#f2efe8" roughness={0.96} />
+        </mesh>
+        {[
+          [-0.62, -1.88],
+          [0.62, -1.88],
+          [-0.62, 1.88],
+          [0.62, 1.88],
+        ].map(([x, z], i) => (
+          <mesh key={i} position={[x, -0.88, z]}>
+            <cylinderGeometry args={[0.05, 0.06, 1.3, 12]} />
+            <meshStandardMaterial color="#275016" roughness={0.48} metalness={0.18} />
+          </mesh>
+        ))}
+        {/* Cushioned bolsters: one beneath the forehead and the face cradle beyond */}
+        <mesh position={[0, 0.02, 1.36]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.11, 0.11, 0.76, 24]} />
+          <meshStandardMaterial color="#e9dfcc" roughness={0.94} />
+        </mesh>
+        <mesh position={[0, -0.02, 1.98]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.21, 0.05, 12, 32]} />
+          <meshStandardMaterial color="#e9dfcc" roughness={0.92} />
+        </mesh>
+      </group>
 
       {useProcedural ? (
-        <FullSpaSculpture {...sculptureProps} />
+        fallback
       ) : (
-        <GltfAssetSlot url="/models/full-spa-body.glb" fallback={<FullSpaSculpture {...sculptureProps} />}>
-          {(scene) => <primitive object={scene} position={[0, -0.2, -0.6]} scale={0.9} />}
+        <GltfAssetSlot
+          url="/models/full-spa-body.glb"
+          fallback={fallback}
+          onLoadingChange={onLoadingChange}
+        >
+          {(scene) => {
+            applyClayMaterial(scene, clay);
+            return (
+              <group ref={polishedRef}>
+                <primitive object={scene} />
+                <ZoneMarkers
+                  zones={FULL_SPA_ZONES}
+                  activeZoneId={sculptureProps.activeZoneId}
+                  onZoneSelect={sculptureProps.onZoneSelect}
+                  onZoneHover={sculptureProps.onZoneHover}
+                  ringRadius={0.12}
+                />
+              </group>
+            );
+          }}
         </GltfAssetSlot>
       )}
     </group>

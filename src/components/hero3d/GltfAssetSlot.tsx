@@ -3,24 +3,30 @@
 import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import type { Group } from "three";
+import { DRACO_PATH } from "./scene-config";
 
+type SlotState = "checking" | "loading" | "ready" | "absent";
 const availabilityCache = new Map<string, boolean>();
 
 /**
  * Drop-in GLB slot: when public/models/<name>.glb exists, it is loaded through
- * drei's useGLTF; otherwise (or on any load error) `fallback` procedural scene renders.
+ * drei's useGLTF (with local Draco decoding) while the hero shows a clean
+ * loading badge; the procedural sculpture is used only while checking, if
+ * absent, or on error.
  */
 export function GltfAssetSlot({
   url,
   fallback,
+  onLoadingChange,
   children,
 }: {
   url: string;
   fallback: ReactNode;
+  onLoadingChange?: (loading: boolean) => void;
   children: (scene: Group) => ReactNode;
 }) {
-  const [state, setState] = useState<"checking" | "ready" | "absent">(() =>
-    availabilityCache.has(url) ? (availabilityCache.get(url) ? "ready" : "absent") : "checking",
+  const [state, setState] = useState<SlotState>(() =>
+    availabilityCache.has(url) ? (availabilityCache.get(url) ? "loading" : "absent") : "checking",
   );
 
   useEffect(() => {
@@ -28,7 +34,7 @@ export function GltfAssetSlot({
     if (availabilityCache.has(url)) {
       const cached = availabilityCache.get(url);
       queueMicrotask(() => {
-        if (!cancelled) setState(cached ? "ready" : "absent");
+        if (!cancelled) setState(cached ? "loading" : "absent");
       });
       return;
     }
@@ -37,43 +43,63 @@ export function GltfAssetSlot({
         const ct = res.headers.get("content-type") ?? "";
         const ok = res.ok && !ct.includes("text/html");
         availabilityCache.set(url, ok);
-        if (!cancelled) setState(ok ? "ready" : "absent");
+        if (!cancelled) {
+          setState(ok ? "loading" : "absent");
+          onLoadingChange?.(ok);
+        }
       })
       .catch(() => {
         availabilityCache.set(url, false);
-        if (!cancelled) setState("absent");
+        if (!cancelled) {
+          setState("absent");
+          onLoadingChange?.(false);
+        }
       });
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, onLoadingChange]);
 
-  if (state !== "ready") return <>{fallback}</>;
+  if (state === "loading" || state === "ready") {
+    return (
+      <GltfErrorBoundary
+        key={url}
+        onError={() => {
+          availabilityCache.set(url, false);
+          onLoadingChange?.(false);
+        }}
+        fallback={fallback}
+      >
+        <Suspense fallback={null}>
+          <GltfLoader url={url} onReady={() => onLoadingChange?.(false)}>
+            {children}
+          </GltfLoader>
+        </Suspense>
+      </GltfErrorBoundary>
+    );
+  }
 
-  return (
-    <GltfErrorBoundary key={url} onError={() => availabilityCache.set(url, false)} fallback={fallback}>
-      <Suspense fallback={fallback}>
-        <GltfLoader url={url}>{children}</GltfLoader>
-      </Suspense>
-    </GltfErrorBoundary>
-  );
+  return <>{fallback}</>;
 }
 
 function GltfLoader({
   url,
+  onReady,
   children,
 }: {
   url: string;
+  onReady: () => void;
   children: (scene: Group) => ReactNode;
 }) {
-  const { scene } = useGLTF(url);
+  const { scene } = useGLTF(url, DRACO_PATH);
   const cloned = useMemo(() => scene.clone(true), [scene]);
 
   useEffect(() => {
+    onReady();
     return () => {
       useGLTF.clear(url);
     };
-  }, [url]);
+  }, [url, onReady]);
 
   return <>{children(cloned)}</>;
 }

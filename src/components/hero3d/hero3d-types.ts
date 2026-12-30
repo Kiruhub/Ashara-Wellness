@@ -19,6 +19,8 @@ export type SceneProps = {
   locale: Locale;
   /** Force procedural geometry (used when a GLB slot is absent). */
   useProcedural: boolean;
+  /** Raised while a drop-in GLB is fetching/decoding. */
+  onLoadingChange?: (loading: boolean) => void;
 };
 
 export type HeroPosterProps = {

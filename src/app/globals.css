@@ -287,6 +287,23 @@ table.data-table tr:last-child td {
   object-position: 62% 40%;
 }
 
+.hero3d-section {
+  --hero-bg: #0b261c;
+}
+
+.hero3d-vignette {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 30, 22, 0.94) 0%,
+      rgba(6, 30, 22, 0.76) 26%,
+      rgba(6, 30, 22, 0.34) 46%,
+      rgba(6, 30, 22, 0) 70%
+    ),
+    radial-gradient(ellipse 58% 72% at 18% 62%, rgba(6, 30, 22, 0.62), transparent 75%),
+    linear-gradient(0deg, rgba(6, 30, 22, 0.5) 0%, transparent 32%);
+}
+
 .hero3d-html-label {
   white-space: nowrap;
   padding: 6px 12px;

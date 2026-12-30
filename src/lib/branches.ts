@@ -183,7 +183,7 @@ export const FULL_SPA_ZONES: readonly HeroZone[] = [
       en: "Eases desk tension and opens the chest for deeper, freer breathing.",
       am: "የትከሻ ውጥረትን በማስታገስ የደረትን ክፍተትና ትንፋሽን ያሻሽላል።",
     },
-    position: [-0.62, 0.42, 0.35],
+    position: [-0.52, 0.46, 0.98],
   },
   {
     id: "upper-back",
@@ -192,7 +192,7 @@ export const FULL_SPA_ZONES: readonly HeroZone[] = [
       en: "Releases chronic tightness along the spine and restores natural alignment.",
       am: "በጀርባ አጥንት አብሮ ያለውን ረጅም ውጥረት በመፍታት የተፈጥሮ አቋምን ይመልሳል።",
     },
-    position: [0.05, 0.46, -0.05],
+    position: [0.02, 0.48, 0.58],
   },
   {
     id: "lower-back",
@@ -201,7 +201,7 @@ export const FULL_SPA_ZONES: readonly HeroZone[] = [
       en: "Softens lumbar stiffness and encourages deep, restorative relaxation.",
       am: "የወገብ ጥንካሬን በማለስለስ ጥልቅ ዘና እንዲሰማዎት ይረዳል።",
     },
-    position: [0.02, 0.36, -1.05],
+    position: [0.02, 0.45, -0.25],
   },
 ];
 
@@ -213,7 +213,7 @@ export const REFLEXOLOGY_ZONES: readonly HeroZone[] = [
       en: "Gentle toe pressure is mapped to the head, sinuses and clarity of mind.",
       am: "ለስላሳ የጣት ግፊት ከራስና ከአእምሮ ግልጽነት ጋር የተያያዘ ነው።",
     },
-    position: [0.02, 0.42, 1.42],
+    position: [0.02, 0.57, 1.12],
   },
   {
     id: "ball",
@@ -222,7 +222,7 @@ export const REFLEXOLOGY_ZONES: readonly HeroZone[] = [
       en: "Supports heart, lung and upper-body ease through targeted pressure.",
       am: "በታለመ ግፊት ለልብ፣ ለሳንባና ለላይኛው ሰውነት ጥሩ ስሜት ይሰጣል።",
     },
-    position: [0.0, 0.38, 0.85],
+    position: [0.0, 0.59, 0.68],
   },
   {
     id: "arch",
@@ -231,7 +231,7 @@ export const REFLEXOLOGY_ZONES: readonly HeroZone[] = [
       en: "Balances digestion and eases tension through the mid-body.",
       am: "የምግብ መፈጨትን ያመጣጥናል፤ በመካከለኛው ሰውነት ላይ ያለውን ውጥረት ያስታግሳል።",
     },
-    position: [0.18, 0.34, 0.05],
+    position: [0.12, 0.56, 0.02],
   },
   {
     id: "heel",
@@ -240,7 +240,7 @@ export const REFLEXOLOGY_ZONES: readonly HeroZone[] = [
       en: "Deep heel pressure grounds the nervous system and soothes the lower back.",
       am: "ጥልቅ የተረከዝ ግፊት ነርቭ ሥርዓትን ያረጋጋልና የታችኛውን ጀርባ ያስታግሳል።",
     },
-    position: [-0.02, 0.36, -0.95],
+    position: [0.0, 0.58, -0.82],
   },
 ];
 

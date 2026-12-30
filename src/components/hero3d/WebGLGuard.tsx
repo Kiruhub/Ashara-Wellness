@@ -121,7 +121,7 @@ export function HeroPoster({
   const meta = BRANCH_META[branch];
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#0b3b2b]" data-hero-poster={branch} data-poster-reason={reason ?? "static"}>
+    <div className="relative h-full w-full overflow-hidden bg-[#0b261c]" data-hero-poster={branch} data-poster-reason={reason ?? "static"}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={poster}
