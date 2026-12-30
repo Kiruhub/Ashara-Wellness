@@ -8,7 +8,7 @@ import { GltfAssetSlot } from "./GltfAssetSlot";
 import { ZoneMarkers } from "./ZoneMarkers";
 import type { SceneProps } from "./hero3d-types";
 import { FULL_SPA_ZONES } from "@/lib/branches";
-import { CLAY_BODY, applyClayMaterial, createClayGrainTexture, createClayMaterial } from "./scene-config";
+import { CLAY_BODY, applyFinePbrFinish, createClayGrainTexture, createClayMaterial } from "./scene-config";
 
 type Section = { z: number; rx: number; ry: number; cy: number };
 
@@ -236,15 +236,6 @@ export function FullSpaScene(props: SceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const polishedRef = useRef<THREE.Group>(null);
   const smooth = useRef(0);
-  const grain = useMemo(() => createClayGrainTexture(), []);
-  const clay = useMemo(() => createClayMaterial(CLAY_BODY, grain), [grain]);
-
-  useEffect(() => {
-    return () => {
-      clay.dispose();
-      grain.dispose();
-    };
-  }, [clay, grain]);
 
   useFrame(({ clock }, delta) => {
     smooth.current = THREE.MathUtils.damp(smooth.current, weightRef.current, 4.5, Math.min(delta, 0.1));
@@ -299,12 +290,14 @@ export function FullSpaScene(props: SceneProps) {
         fallback
       ) : (
         <GltfAssetSlot
-          url="/models/full-spa-body.glb"
+          url="/body.glb"
+          targetSize={3.7}
           fallback={fallback}
           onLoadingChange={onLoadingChange}
         >
           {(scene) => {
-            applyClayMaterial(scene, clay);
+            applyFinePbrFinish(scene);
+
             return (
               <group ref={polishedRef}>
                 <primitive object={scene} />

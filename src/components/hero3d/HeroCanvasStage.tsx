@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from "
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { FullSpaScene } from "./FullSpaScene";
+import { HeroModelPreloader } from "./GltfAssetSlot";
 import { ReflexologyScene } from "./ReflexologyScene";
 import { ZoneLeadersOverlay, updateZoneLeaders, type LeaderRefs, type LeaderSet } from "./ZoneLeaders";
 import { HERO_BG, StudioLighting } from "./scene-config";
@@ -193,6 +194,7 @@ function StageRig({
 
   return (
     <>
+      <HeroModelPreloader />
       <StudioLighting />
       <group ref={fullGroup}>
         <FullSpaScene {...sceneProps} weightRef={fullWeightRef} onLoadingChange={onFullLoading} />

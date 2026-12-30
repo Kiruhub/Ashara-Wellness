@@ -388,7 +388,7 @@ export default function BranchHero3D({
 
               {/* Zone inspection + scroll beats — lightweight hairline glass */}
               <div className="pointer-events-auto space-y-2.5">
-                <div className="rounded-sm border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md">
+                <div className="rounded-sm border border-white/15 bg-[#071712]/75 p-3 backdrop-blur-md">
                   <div className="flex items-center justify-between gap-2 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[#d4af37]">
                     <span>{branch === "FULL_SPA" ? (locale === "am" ? "የሕክምና ክልሎች" : "Massage focus zones") : (locale === "am" ? "የሪፍሌክስ ክልሎች" : "Reflexology zones")}</span>
                     <span className="text-white/45">{use3D ? (locale === "am" ? "ጠቅ ይምረጡ" : "Hover or tap") : (locale === "am" ? "ክሊክ ያድርጉ" : "Tap to inspect")}</span>
@@ -436,7 +436,7 @@ export default function BranchHero3D({
                 </div>
 
                 {use3D && (
-                  <div className="rounded-sm border border-white/10 bg-white/[0.03] p-3 backdrop-blur-md" data-hero-beats>
+                  <div className="rounded-sm border border-white/15 bg-[#071712]/75 p-3 backdrop-blur-md" data-hero-beats>
                     <p className="ethiopic mb-2 text-[0.58rem] font-bold uppercase tracking-[0.16em] text-white/50">
                       {locale === "am" ? "ለማንቀጥ ይንሸራተቱ" : "Scroll to explore"}
                     </p>

@@ -80,6 +80,24 @@ export function applyClayMaterial(root: THREE.Object3D, material: THREE.Material
   });
 }
 
+
+/** Preserve authored GLTF PBR maps while setting a restrained matte finish. */
+export function applyFinePbrFinish(root: THREE.Object3D) {
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    mats.forEach((mat) => {
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        mat.roughness = Math.max(mat.roughness, 0.78);
+        mat.envMapIntensity = Math.min(mat.envMapIntensity || 1, 0.55);
+      }
+    });
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+  });
+}
+
 /** Shared soft studio HDRI + warm back-right rim to separate clay from evergreen. */
 export function StudioLighting() {
   return (

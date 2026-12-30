@@ -8,7 +8,7 @@ import { GltfAssetSlot } from "./GltfAssetSlot";
 import { ZoneMarkers } from "./ZoneMarkers";
 import type { SceneProps } from "./hero3d-types";
 import { REFLEXOLOGY_ZONES } from "@/lib/branches";
-import { CLAY_FOOT, applyClayMaterial, createClayGrainTexture, createClayMaterial } from "./scene-config";
+import { CLAY_FOOT, applyFinePbrFinish, createClayGrainTexture, createClayMaterial } from "./scene-config";
 
 type FootProfile = { z: number; rx: number; ry: number; cx: number; cy: number };
 
@@ -180,15 +180,6 @@ export function ReflexologyScene(props: SceneProps) {
   const groupRef = useRef<THREE.Group>(null);
   const polishedRef = useRef<THREE.Group>(null);
   const smooth = useRef(0);
-  const grain = useMemo(() => createClayGrainTexture(), []);
-  const clay = useMemo(() => createClayMaterial(CLAY_FOOT, grain), [grain]);
-
-  useEffect(() => {
-    return () => {
-      clay.dispose();
-      grain.dispose();
-    };
-  }, [clay, grain]);
 
   useFrame((_, delta) => {
     smooth.current = THREE.MathUtils.damp(smooth.current, weightRef.current, 4.5, Math.min(delta, 0.1));
@@ -215,12 +206,14 @@ export function ReflexologyScene(props: SceneProps) {
         fallback
       ) : (
         <GltfAssetSlot
-          url="/models/reflexology-foot.glb"
+          url="/foot.glb"
+          targetSize={2.7}
           fallback={fallback}
           onLoadingChange={onLoadingChange}
         >
           {(scene) => {
-            applyClayMaterial(scene, clay);
+            applyFinePbrFinish(scene);
+
             return (
               <group ref={polishedRef}>
                 <primitive object={scene} />
